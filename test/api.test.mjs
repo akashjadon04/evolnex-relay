@@ -5,6 +5,7 @@ import { randomBytes, scryptSync } from 'node:crypto';
 import handler from '../api/index.mjs';
 import { encrypt } from '../lib/security.mjs';
 import { saveChannel } from '../lib/channels.mjs';
+import { getAvailability, setAvailability } from '../lib/availability.mjs';
 
 process.env.LOCAL_DEV = '1';
 process.env.APP_URL = 'http://localhost:4199';
@@ -83,6 +84,7 @@ test('Telegram webhook verifies secret, stores one actual inbound event and dedu
 });
 
 test('Telegram Business owner messages cannot become customer conversations', async () => {
+  await setAvailability('away');
   const path = '/api/webhooks/telegram/tg-api-test';
   const header = { 'x-telegram-bot-api-secret-token': 'unit-secret' };
   const result = await request('POST', path, { update_id: 191, business_message: {
@@ -95,6 +97,20 @@ test('Telegram Business owner messages cannot become customer conversations', as
   assert.equal(state.body.conversations.some(c => c.displayName === 'Owner'), false);
   assert.equal(state.body.conversations.find(c => c.displayName === 'Nina').status, 'human_active');
   assert.equal(state.body.conversations.find(c => c.displayName === 'Nina').reason, 'owner_replied_in_telegram');
+  assert.equal((await getAvailability()).mode, 'available');
+});
+
+test('Telegram-sent away messages never count as owner activity', async () => {
+  await setAvailability('away');
+  const result = await request('POST', '/api/webhooks/telegram/tg-api-test', {
+    update_id: 192, business_message: {
+      chat: { id: 555, type: 'private' }, from: { id: 777, first_name: 'Owner' },
+      business_connection_id: 'business-1', is_from_offline: true,
+      text: 'Telegram automatic away reply', date: Math.floor(Date.now() / 1000),
+    },
+  }, { 'x-telegram-bot-api-secret-token': 'unit-secret' });
+  assert.equal(result.status, 200);
+  assert.equal((await getAvailability()).mode, 'away');
 });
 
 test('Business-only Telegram ignores ordinary bot chats and messages from other connections', async () => {

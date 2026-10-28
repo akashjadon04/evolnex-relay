@@ -118,6 +118,10 @@ export default async function handler(req, res) {
       if (update.business_message && channel.businessEnabled && message?.chat?.id &&
           message.business_connection_id === channel.businessConnectionId &&
           String(message.from?.id || '') === channel.businessOwnerId) {
+        // Telegram's own away/greeting and scheduled messages are not proof
+        // that Akash is online. Only a message he actually wrote can pause
+        // the assistant globally.
+        if (message.is_from_offline) return json(res, 200, { ok: true });
         await noteOwnerReply(channel.id, String(message.chat.id));
         return json(res, 200, { ok: true });
       }
