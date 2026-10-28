@@ -1,4 +1,5 @@
 import { createHmac, timingSafeEqual } from 'node:crypto';
+import { readFile } from 'node:fs/promises';
 import { assertSameOrigin, decrypt, getCookie, makeSession, passwordMatches, randomId, safeEqual, validSession } from '../lib/security.mjs';
 import { command, getJson } from '../lib/store.mjs';
 import { channels, connectTelegram, connectWhatsapp, disableChannel, fetchGmailInbox,
@@ -74,6 +75,22 @@ export default async function handler(req, res) {
   try {
     if (path === '/api/health') return json(res, 200, { ok: true, storageConfigured: Boolean(process.env.UPSTASH_REDIS_REST_URL || process.env.KV_REST_API_URL),
       aiConfigured: Boolean(process.env.GROQ_API_KEY), cloud: Boolean(process.env.VERCEL) });
+
+    if (path === '/api/private/workspace' && method === 'GET') {
+      if (!validSession(getCookie(req, 'evolnex_session'))) {
+        res.statusCode = 302;
+        res.setHeader('Location', '/');
+        res.setHeader('Cache-Control', 'no-store');
+        return res.end();
+      }
+      const html = await readFile(new URL('../private/workspace.html', import.meta.url), 'utf8');
+      res.statusCode = 200;
+      res.setHeader('Content-Type', 'text/html; charset=utf-8');
+      res.setHeader('Cache-Control', 'private, no-store');
+      res.setHeader('X-Robots-Tag', 'noindex, nofollow, noarchive');
+      res.setHeader('X-Frame-Options', 'DENY');
+      return res.end(html);
+    }
 
     if (path.startsWith('/api/webhooks/telegram/') && method === 'POST') {
       const channel = await getChannel(path.split('/').pop());
@@ -163,6 +180,7 @@ export default async function handler(req, res) {
     }
     requireAdmin(req);
     if (!['GET', 'HEAD'].includes(method)) assertSameOrigin(req);
+    if (path === '/api/session' && method === 'GET') return json(res, 200, { ok: true });
     if (path === '/api/state' && method === 'GET') return json(res, 200, {
       channels: await channels(), conversations: await listConversations(), events: await listEvents(),
       knowledge: await getKnowledge(), aiConfigured: Boolean(process.env.GROQ_API_KEY),

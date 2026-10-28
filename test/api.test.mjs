@@ -30,6 +30,20 @@ test('private state requires authentication and login checks origin', async () =
   assert.equal((await request('POST', '/api/login', { password: 'wrong' }, { origin: process.env.APP_URL })).status, 401);
 });
 
+test('workspace HTML is served only after password sign-in', async () => {
+  const anonymous = await request('GET', '/api/private/workspace');
+  assert.equal(anonymous.status, 302);
+  assert.equal(anonymous.headers.location, '/');
+  assert.equal((await request('GET', '/api/session')).status, 401);
+  const login = await request('POST', '/api/login', { password: 'test-password' }, { origin: process.env.APP_URL });
+  const cookie = login.headers['set-cookie'].split(';')[0];
+  const authorised = await request('GET', '/api/private/workspace', null, { cookie });
+  assert.equal(authorised.status, 200);
+  assert.match(authorised.headers['content-type'], /^text\/html/);
+  assert.match(authorised.body, /Relay Workspace/);
+  assert.equal((await request('GET', '/api/session', null, { cookie })).status, 200);
+});
+
 test('Telegram webhook verifies secret, stores one actual inbound event and deduplicates', async () => {
   await saveChannel({ id: 'tg-api-test', type: 'telegram', name: 'Test Bot', identity: 'testbot',
     businessOnly: true, enabled: true, mode: 'shadow', secret: encrypt({ token: 'test', webhookSecret: 'unit-secret' }) });

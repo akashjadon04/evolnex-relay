@@ -1,7 +1,9 @@
 {
   "version": 2,
-  "functions": { "api/index.mjs": { "maxDuration": 30 } },
+  "functions": { "api/index.mjs": { "maxDuration": 30, "includeFiles": "private/workspace.html" } },
   "rewrites": [
+    { "source": "/workspace", "destination": "/api/index.mjs?route=private/workspace" },
+    { "source": "/index.html", "destination": "/" },
     { "source": "/api/:path*", "destination": "/api/index.mjs?route=:path*" }
   ],
   "crons": [
