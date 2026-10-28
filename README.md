@@ -4,7 +4,7 @@ Vercel-ready omnichannel support control room. Customer messages stay in Telegra
 
 ## What works in the code
 
-- Telegram webhook with secret-token verification, duplicate protection, ordinary private bot chats and optional Business-connection tracking. Replies return to the original chat, using `business_connection_id` for Business messages.
+- Telegram webhook with secret-token verification, duplicate protection, and Business-connection tracking. This deployment is Business-only: ordinary messages sent directly to the bot are ignored. Once the account owner grants selected-chat access, replies return to the original chat using `business_connection_id`.
 - WhatsApp Cloud API webhook verification and HMAC signature validation, native replies, and enforcement of the 24-hour customer-service window.
 - Gmail OAuth 2.0 with offline refresh token, inbox synchronization and replies in the original email thread. Gmail is manual-review only; no unattended email sending.
 - Agentic decision flow: sensitive/account/payment/complaint and customer requests for a person always go to a human. An optional Groq model may **select** an exact owner-approved FAQ; it cannot create an unsourced answer or execute a refund, payment, account transfer, or credential disclosure.
@@ -13,7 +13,7 @@ Vercel-ready omnichannel support control room. Customer messages stay in Telegra
 
 ## What is not yet connected
 
-The included local preview has **no customer data**. The connected Gmail account in Codex is separate from this app and does not confer credentials to it. A Groq API key only supplies language decisions, not Gmail or Telegram access. The production Vercel deployment additionally needs the environment variables below, a Redis store, and each platform's authorization. Do not call the app live until a genuine end-to-end test shows an inbound message and a human reply in the original channel.
+The included local preview has **no customer data**. The cloud deployment has encrypted Redis storage and a Telegram bot webhook, but the bot has **not** been granted access to any Telegram Business chat. Therefore this is not a live inbox integration yet. The connected Gmail account in Codex is separate from this app and does not confer credentials to it. A Groq API key only supplies optional FAQ selection, not Gmail or Telegram access. Do not call the app live until a consented end-to-end test shows an inbound message and a human reply in the original channel.
 
 ## Local preview
 
@@ -21,7 +21,7 @@ Requires Node 22+. `npm test` runs offline tests. `npm run dev` starts at `http:
 
 ## Vercel deployment
 
-1. Import this private repository into Vercel. The project root is this folder. `public/index.html` is the static dashboard; `api/index.mjs` is the serverless backend. `vercel.json` routes `/api/*` and sets a once-daily Gmail scan compatible with Vercel Hobby. Near-real-time Gmail requires Gmail push notifications or a Pro/external scheduler.
+1. Import this private repository into Vercel. The project root is this folder. `public/index.html` is the static dashboard; `api/index.mjs` is the serverless backend. `vercel.json` routes `/api/*` and sets a once-daily Gmail scan compatible with Vercel Hobby. Near-real-time Gmail requires Gmail push notifications or a Pro/external scheduler. Vercel Hobby is restricted to non-commercial personal use; move a real business workload to an eligible paid or alternative cloud plan before connecting customers.
 2. Create an Upstash Redis REST database in a suitable region and set `UPSTASH_REDIS_REST_URL` and `UPSTASH_REDIS_REST_TOKEN` in Vercel. Choose an appropriate data region for customer privacy. Do not deploy with `LOCAL_DEV=1`.
 3. Set `APP_URL` to the exact HTTPS production domain. Generate a unique 32-byte base64 `MASTER_KEY`, a random `SESSION_SECRET` (32+ characters), a random `CRON_SECRET` (16+ characters), and `ADMIN_PASSWORD_HASH` in `salt:scrypt64hex` format. One way to generate these locally:
 
@@ -34,7 +34,7 @@ Requires Node 22+. `npm test` runs offline tests. `npm run dev` starts at `http:
 
 ## Platform-specific connection
 
-**Telegram:** Create a bot with @BotFather and paste its token into the dashboard's secure connection field. Relay verifies `getMe` and registers a secret-bearing webhook. Direct messages to the bot enter the shadow-mode queue immediately. To handle messages sent to your own Telegram account, enable Secretary Mode for the bot and connect it in Telegram Business with `can_reply`, granting access only to the intended chats. Relay receives `business_connection` and `business_message` updates and replies with the connection ID. A normal bot chat does **not** mean your personal Telegram inbox is connected. Verify the Business right and test both inbound and outbound messages before claiming it is live. See [official Business bot documentation](https://core.telegram.org/bots/features#business-bots).
+**Telegram:** Create a bot with @BotFather and paste its token into the dashboard's secure connection field. Relay verifies `getMe` and registers a secret-bearing webhook. This deployed channel ignores ordinary direct messages to the bot. To handle messages sent to your own Telegram account, enable Secretary Mode for the bot and connect it in Telegram Business with `can_reply`, granting access only to specific, consented chats. Relay receives `business_connection` and `business_message` updates and replies with the connection ID. A normal bot chat does **not** mean your personal Telegram inbox is connected. Verify the Business right and test both inbound and outbound messages before claiming it is live. See [official Business bot documentation](https://core.telegram.org/bots/features#business-bots).
 
 **WhatsApp:** This needs a Meta WhatsApp Business Cloud API app, phone-number ID, permanent access token, App Secret, and webhook verify token. Set `WHATSAPP_APP_SECRET` and `WHATSAPP_VERIFY_TOKEN` on Vercel. In Meta, subscribe to messages and use `https://YOUR-DOMAIN/api/webhooks/whatsapp`. Then add the phone-number ID and access token in Relay. A personal WhatsApp number alone cannot be connected through the Cloud API. Replies require the customer-service window or an approved template; this app currently supports the window, not template sends.
 
