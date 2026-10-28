@@ -99,3 +99,41 @@ test('WhatsApp verification fails closed without configured token', async () => 
   const result = await request('GET', '/api/webhooks/whatsapp?hub.mode=subscribe&hub.verify_token=&hub.challenge=x');
   assert.equal(result.status, 403);
 });
+
+test('owner alerts link by one-time code and notify without copying customer text', async () => {
+  const channelId = 'tg-alert-test';
+  const secretHeader = 'owner-alert-secret';
+  await saveChannel({ id: channelId, type: 'telegram', name: 'Alert bot', identity: 'alertbot',
+    businessOnly: true, enabled: true, mode: 'shadow',
+    secret: encrypt({ token: 'test-token', webhookSecret: secretHeader }) });
+  const login = await request('POST', '/api/login', { password: 'test-password' }, { origin: process.env.APP_URL });
+  const auth = { cookie: login.headers['set-cookie'].split(';')[0], origin: process.env.APP_URL };
+  const link = await request('POST', '/api/notifications/telegram/link-code', { channelId }, auth);
+  assert.equal(link.status, 200);
+  assert.match(link.body.code, /^[a-f0-9]{32}$/);
+  const sent = [];
+  const originalFetch = global.fetch;
+  global.fetch = async (_url, options) => {
+    sent.push(JSON.parse(options.body));
+    return { ok: true, json: async () => ({ ok: true, result: { message_id: sent.length } }) };
+  };
+  try {
+    const webhook = `/api/webhooks/telegram/${channelId}`;
+    const header = { 'x-telegram-bot-api-secret-token': secretHeader };
+    const ownerMessage = { update_id: 9100, message: { chat: { id: 700, type: 'private' },
+      from: { id: 700, username: 'owner' }, text: `/link ${link.body.code}` } };
+    assert.equal((await request('POST', webhook, ownerMessage, header)).status, 200);
+    assert.equal((await request('GET', '/api/state', null, auth)).body.notificationOwner.linked, true);
+    assert.equal(sent.length, 1);
+    await request('POST', webhook, { update_id: 9101, business_connection: { id: 'alert-business',
+      is_enabled: true, rights: { can_reply: true } } }, header);
+    await request('POST', webhook, { update_id: 9102, business_message: { chat: { id: 701 },
+      from: { first_name: 'Test Customer' }, business_connection_id: 'alert-business',
+      text: 'Refund my secret payment reference 123', date: Math.floor(Date.now() / 1000) } }, header);
+    assert.equal(sent.length, 2);
+    assert.match(sent[1].text, /Test Customer/);
+    assert.doesNotMatch(sent[1].text, /secret payment reference 123/);
+    assert.equal((await request('POST', '/api/notifications/telegram/test', {}, auth)).status, 200);
+    assert.equal(sent.length, 3);
+  } finally { global.fetch = originalFetch; }
+});

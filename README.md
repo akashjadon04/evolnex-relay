@@ -9,6 +9,7 @@ Vercel-ready omnichannel support control room. Customer messages stay in Telegra
 - Gmail OAuth 2.0 with offline refresh token, inbox synchronization and replies in the original email thread. Gmail is manual-review only; no unattended email sending.
 - Agentic decision flow: sensitive/account/payment/complaint and customer requests for a person always go to a human. An optional Groq model may **select** an exact owner-approved FAQ; it cannot create an unsourced answer or execute a refund, payment, account transfer, or credential disclosure.
 - Channel controls: add, disconnect, and set shadow/draft/auto-FAQ mode per channel. All new channels start in shadow mode. Human takeover stops agent replies for that conversation. The same control panel shows real conversations, suggestions, and event history.
+- Owner alerts: an administrator generates a one-time, 10-minute link code in Relay and sends it to the Telegram bot from their own private chat. When a case needs review, the Vercel webhook sends that account a short alert with the chat name, channel, reason and panel link; customer message text is not copied into the alert. A test-alert button verifies delivery. No WhatsApp alert is configured.
 - Durable Redis REST storage, AES-256-GCM record-level encryption with a separate cloud-stored key, encrypted connection credentials, a private password-protected dashboard, same-origin write protection, and no committed secrets.
 
 ## What is not yet connected

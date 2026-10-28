@@ -6,6 +6,7 @@ import { channels, connectTelegram, connectWhatsapp, disableChannel, fetchGmailI
   verifyTelegramSecret } from '../lib/channels.mjs';
 import { deleteConversation, getConversation, getKnowledge, getMessages, humanReply, ingestInbound,
   listConversations, listEvents, setConversationStatus, setKnowledge } from '../lib/engine.mjs';
+import { consumeOwnerLinkMessage, createOwnerLinkCode, notificationStatus, sendOwnerTestAlert } from '../lib/notifications.mjs';
 
 function json(res, status, value) {
   res.statusCode = status;
@@ -84,6 +85,7 @@ export default async function handler(req, res) {
         await saveChannel(channel);
       }
       const message = update.business_message || update.message;
+      if (update.message && await consumeOwnerLinkMessage(channel, update.message)) return json(res, 200, { ok: true });
       const permittedBusinessMessage = Boolean(update.business_message && channel.businessEnabled &&
         message?.business_connection_id === channel.businessConnectionId);
       const permittedDirectMessage = Boolean(update.message && !channel.businessOnly && message.chat?.type === 'private');
@@ -154,7 +156,17 @@ export default async function handler(req, res) {
       knowledge: await getKnowledge(), aiConfigured: Boolean(process.env.GROQ_API_KEY),
       gmailOAuthConfigured: Boolean(process.env.GOOGLE_CLIENT_ID && process.env.GOOGLE_CLIENT_SECRET),
       cloud: Boolean(process.env.VERCEL), storageConfigured: Boolean(process.env.UPSTASH_REDIS_REST_URL || process.env.KV_REST_API_URL),
+      notificationOwner: await notificationStatus(),
     });
+    if (path === '/api/notifications/telegram/link-code' && method === 'POST') {
+      const input = await body(req);
+      const active = (await channels()).find(c => c.type === 'telegram' && c.enabled && (!input.channelId || c.id === input.channelId));
+      if (!active) throw new Error('Add a Telegram bot first');
+      return json(res, 200, await createOwnerLinkCode(active.id));
+    }
+    if (path === '/api/notifications/telegram/test' && method === 'POST') {
+      return json(res, 200, await sendOwnerTestAlert());
+    }
     if (path.startsWith('/api/conversations/') && method === 'GET') {
       const id = path.split('/').pop();
       const item = await getConversation(id);
