@@ -44,6 +44,18 @@ test('workspace HTML is served only after password sign-in', async () => {
   assert.equal((await request('GET', '/api/session', null, { cookie })).status, 200);
 });
 
+test('Away control is authenticated and protected from cross-site changes', async () => {
+  assert.equal((await request('POST', '/api/availability', { mode: 'away' })).status, 401);
+  const login = await request('POST', '/api/login', { password: 'test-password' }, { origin: process.env.APP_URL });
+  const cookie = login.headers['set-cookie'].split(';')[0];
+  assert.equal((await request('POST', '/api/availability', { mode: 'away' }, { cookie })).status, 403);
+  const changed = await request('POST', '/api/availability', { mode: 'away' }, { cookie, origin: process.env.APP_URL });
+  assert.equal(changed.status, 200);
+  assert.equal(changed.body.availability.mode, 'away');
+  assert.equal((await request('GET', '/api/state', null, { cookie })).body.availability.mode, 'away');
+  await request('POST', '/api/availability', { mode: 'available' }, { cookie, origin: process.env.APP_URL });
+});
+
 test('Telegram webhook verifies secret, stores one actual inbound event and deduplicates', async () => {
   await saveChannel({ id: 'tg-api-test', type: 'telegram', name: 'Test Bot', identity: 'testbot',
     businessOnly: true, enabled: true, mode: 'shadow', secret: encrypt({ token: 'test', webhookSecret: 'unit-secret' }) });

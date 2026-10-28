@@ -6,9 +6,10 @@ import { channels, connectTelegram, connectWhatsapp, disableChannel, fetchGmailI
   findWhatsApp, finishGmailOAuth, getChannel, getTelegramBusinessConnection, gmailAuthUrl, publicChannel, saveChannel,
   verifyTelegramSecret } from '../lib/channels.mjs';
 import { deleteConversation, getConversation, getKnowledge, getMessages, humanReply, ingestInbound,
-  listConversations, listEvents, noteOwnerReply, setConversationStatus, setKnowledge } from '../lib/engine.mjs';
+  listConversations, listEvents, markConversationRead, noteOwnerReply, setConversationStatus, setKnowledge } from '../lib/engine.mjs';
 import { consumeOwnerLinkMessage, createOwnerLinkCode, notificationStatus, sendOwnerTestAlert } from '../lib/notifications.mjs';
 import { addMeetingSlot, listMeetingSlots, removeMeetingSlot } from '../lib/meetings.mjs';
+import { getAvailability, setAvailability } from '../lib/availability.mjs';
 
 function json(res, status, value) {
   res.statusCode = status;
@@ -115,6 +116,7 @@ export default async function handler(req, res) {
         await saveChannel(channel);
       }
       if (update.business_message && channel.businessEnabled && message?.chat?.id &&
+          message.business_connection_id === channel.businessConnectionId &&
           String(message.from?.id || '') === channel.businessOwnerId) {
         await noteOwnerReply(channel.id, String(message.chat.id));
         return json(res, 200, { ok: true });
@@ -193,8 +195,13 @@ export default async function handler(req, res) {
       gmailOAuthConfigured: Boolean(process.env.GOOGLE_CLIENT_ID && process.env.GOOGLE_CLIENT_SECRET),
       cloud: Boolean(process.env.VERCEL), storageConfigured: Boolean(process.env.UPSTASH_REDIS_REST_URL || process.env.KV_REST_API_URL),
       notificationOwner: await notificationStatus(),
+      availability: await getAvailability(),
       meetings: await listMeetingSlots(),
     });
+    if (path === '/api/availability' && method === 'POST') {
+      const input = await body(req);
+      return json(res, 200, { availability: await setAvailability(input.mode) });
+    }
     if (path === '/api/meetings/slots' && method === 'POST') {
       const input = await body(req);
       return json(res, 200, { slot: await addMeetingSlot(input.startsAt) });
@@ -215,6 +222,10 @@ export default async function handler(req, res) {
       const id = path.split('/').pop();
       const item = await getConversation(id);
       return item ? json(res, 200, { conversation: item, messages: await getMessages(id) }) : json(res, 404, { error: 'Not found' });
+    }
+    if (path.startsWith('/api/conversations/') && path.endsWith('/read') && method === 'POST') {
+      const id = path.split('/').at(-2);
+      return json(res, 200, { conversation: await markConversationRead(id) });
     }
     if (path.startsWith('/api/conversations/') && method === 'DELETE') {
       return json(res, 200, await deleteConversation(path.split('/').pop()));
