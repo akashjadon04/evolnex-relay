@@ -82,12 +82,12 @@ export default async function handler(req, res) {
         channel.businessEnabled = Boolean(connection.is_enabled && connection.rights?.can_reply);
         await saveChannel(channel);
       }
-      const message = update.business_message;
-      if (message?.chat?.id && message.business_connection_id) {
+      const message = update.business_message || update.message;
+      if (message?.chat?.id && !message.from?.is_bot && (update.business_message || message.chat.type === 'private')) {
         await ingestInbound({ channelId: channel.id, externalId: String(message.chat.id),
-          externalMessageId: String(update.update_id), text: message.text || '',
+          externalMessageId: String(update.update_id), text: message.text || message.caption || '',
           displayName: [message.from?.first_name, message.from?.last_name].filter(Boolean).join(' ') || 'Telegram customer',
-          businessConnectionId: message.business_connection_id,
+          businessConnectionId: message.business_connection_id || null,
           at: new Date((message.date || Date.now() / 1000) * 1000).toISOString() });
       }
       return json(res, 200, { ok: true });

@@ -53,6 +53,25 @@ test('Telegram webhook verifies secret, stores one actual inbound event and dedu
   assert.equal(conversation.body.messages[0].text, update.business_message.text);
 });
 
+test('ordinary Telegram private bot chats enter the same review queue', async () => {
+  await saveChannel({ id: 'tg-direct-test', type: 'telegram', name: 'Direct Bot', identity: 'directbot',
+    enabled: true, mode: 'shadow', secret: encrypt({ token: 'test', webhookSecret: 'direct-secret' }) });
+  const path = '/api/webhooks/telegram/tg-direct-test';
+  const update = { update_id: 391, message: { chat: { id: 7731, type: 'private' },
+    from: { first_name: 'Asha', is_bot: false }, text: 'I need a refund', date: Math.floor(Date.now() / 1000) } };
+  assert.equal((await request('POST', path, update, { 'x-telegram-bot-api-secret-token': 'direct-secret' })).status, 200);
+  assert.equal((await request('POST', path, update, { 'x-telegram-bot-api-secret-token': 'direct-secret' })).status, 200);
+  const login = await request('POST', '/api/login', { password: 'test-password' }, { origin: process.env.APP_URL });
+  const cookie = login.headers['set-cookie'].split(';')[0];
+  const state = await request('GET', '/api/state', null, { cookie });
+  const item = state.body.conversations.find(c => c.displayName === 'Asha');
+  assert.equal(item.status, 'needs_human');
+  assert.equal(item.reason, 'sensitive_request');
+  assert.equal(item.businessConnectionId, null);
+  const detail = await request('GET', `/api/conversations/${item.id}`, null, { cookie });
+  assert.equal(detail.body.messages.length, 1);
+});
+
 test('mutation endpoints require same-origin protection', async () => {
   const login = await request('POST', '/api/login', { password: 'test-password' }, { origin: process.env.APP_URL });
   const cookie = login.headers['set-cookie'].split(';')[0];
