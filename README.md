@@ -4,7 +4,7 @@ Vercel-ready omnichannel support control room. Customer messages stay in Telegra
 
 ## What works in the code
 
-- Telegram Business webhook with secret-token verification, duplicate protection, business-connection tracking, and native replies using `business_connection_id`.
+- Telegram webhook with secret-token verification, duplicate protection, ordinary private bot chats and optional Business-connection tracking. Replies return to the original chat, using `business_connection_id` for Business messages.
 - WhatsApp Cloud API webhook verification and HMAC signature validation, native replies, and enforcement of the 24-hour customer-service window.
 - Gmail OAuth 2.0 with offline refresh token, inbox synchronization and replies in the original email thread. Gmail is manual-review only; no unattended email sending.
 - Agentic decision flow: sensitive/account/payment/complaint and customer requests for a person always go to a human. An optional Groq model may **select** an exact owner-approved FAQ; it cannot create an unsourced answer or execute a refund, payment, account transfer, or credential disclosure.
@@ -34,13 +34,13 @@ Requires Node 22+. `npm test` runs offline tests. `npm run dev` starts at `http:
 
 ## Platform-specific connection
 
-**Telegram Business:** Create your bot with @BotFather, enable Secretary Mode, and connect it in Telegram Business with `can_reply`. Paste its token into the dashboard's secure connection field. Relay verifies `getMe`, registers a webhook with a random secret, and waits for `business_connection` and `business_message` updates. If rights are not verified, no live reply is claimed. Bot API replies are limited by Telegram's Business permissions and recent inbound messages. See [official Business bot documentation](https://core.telegram.org/bots/features#business-bots).
+**Telegram:** Create a bot with @BotFather and paste its token into the dashboard's secure connection field. Relay verifies `getMe` and registers a secret-bearing webhook. Direct messages to the bot enter the shadow-mode queue immediately. To handle messages sent to your own Telegram account, enable Secretary Mode for the bot and connect it in Telegram Business with `can_reply`, granting access only to the intended chats. Relay receives `business_connection` and `business_message` updates and replies with the connection ID. A normal bot chat does **not** mean your personal Telegram inbox is connected. Verify the Business right and test both inbound and outbound messages before claiming it is live. See [official Business bot documentation](https://core.telegram.org/bots/features#business-bots).
 
 **WhatsApp:** This needs a Meta WhatsApp Business Cloud API app, phone-number ID, permanent access token, App Secret, and webhook verify token. Set `WHATSAPP_APP_SECRET` and `WHATSAPP_VERIFY_TOKEN` on Vercel. In Meta, subscribe to messages and use `https://YOUR-DOMAIN/api/webhooks/whatsapp`. Then add the phone-number ID and access token in Relay. A personal WhatsApp number alone cannot be connected through the Cloud API. Replies require the customer-service window or an approved template; this app currently supports the window, not template sends.
 
 **Gmail:** Create a Google Cloud OAuth web client with Gmail API enabled. Add `https://YOUR-DOMAIN/api/oauth/google/callback` as the authorized redirect. Set `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET` on Vercel. In Relay, choose **+ Gmail** and grant the requested read/send scopes to the intended account. Google treats these scopes as restricted and may require app verification for broader production use. The refresh token is encrypted in the database. The app scans on demand and daily via Vercel Hobby cron. See [Google OAuth](https://developers.google.com/identity/protocols/oauth2/web-server), [Gmail scopes](https://developers.google.com/workspace/gmail/api/auth/scopes), and [Vercel cron limits](https://vercel.com/docs/cron-jobs/usage-and-pricing).
 
-**AI:** Set `GROQ_API_KEY` in Vercel if you want knowledge selection. It does not grant channel access. Add exact owner-approved answers in the dashboard. Do not enter customer secrets in FAQs. New channel mode remains shadow; `auto_faq` is available only for Telegram/WhatsApp and only for low-risk questions with an approved exact answer. Gmail replies always require a human. Model-selected text is not sent as written; Relay sends the approved answer verbatim.
+**AI:** Exact matches to owner-approved FAQ questions work without a model key. Set `GROQ_API_KEY` in Vercel only if you also want model-assisted selection of an approved answer; the model cannot write new answers. Do not enter customer secrets in FAQs. New channel mode remains shadow; `auto_faq` is available only for Telegram/WhatsApp and only for low-risk questions with an approved answer. Gmail replies always require a human. Relay sends the approved answer verbatim.
 
 ## Security and limitations before production
 

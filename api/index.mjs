@@ -80,10 +80,14 @@ export default async function handler(req, res) {
       if (update.business_connection) {
         const connection = update.business_connection;
         channel.businessEnabled = Boolean(connection.is_enabled && connection.rights?.can_reply);
+        channel.businessConnectionId = channel.businessEnabled ? connection.id : null;
         await saveChannel(channel);
       }
       const message = update.business_message || update.message;
-      if (message?.chat?.id && !message.from?.is_bot && (update.business_message || message.chat.type === 'private')) {
+      const permittedBusinessMessage = Boolean(update.business_message && channel.businessEnabled &&
+        message?.business_connection_id === channel.businessConnectionId);
+      const permittedDirectMessage = Boolean(update.message && !channel.businessOnly && message.chat?.type === 'private');
+      if (message?.chat?.id && !message.from?.is_bot && (permittedBusinessMessage || permittedDirectMessage)) {
         await ingestInbound({ channelId: channel.id, externalId: String(message.chat.id),
           externalMessageId: String(update.update_id), text: message.text || message.caption || '',
           displayName: [message.from?.first_name, message.from?.last_name].filter(Boolean).join(' ') || 'Telegram customer',
@@ -170,7 +174,7 @@ export default async function handler(req, res) {
     }
     if (path === '/api/channels/telegram' && method === 'POST') {
       const input = await body(req);
-      return json(res, 200, { channel: await connectTelegram(String(input.token || ''), String(input.name || '')) });
+      return json(res, 200, { channel: await connectTelegram(String(input.token || ''), String(input.name || ''), input.businessOnly !== false) });
     }
     if (path === '/api/channels/whatsapp' && method === 'POST') {
       const input = await body(req);
@@ -187,8 +191,11 @@ export default async function handler(req, res) {
       if (!channel || !channel.enabled) throw Object.assign(new Error('Channel not found'), { status: 404 });
       if (!['shadow', 'draft', 'auto_faq'].includes(input.mode)) throw new Error('Invalid mode');
       if (input.mode === 'auto_faq' && channel.type === 'gmail') throw new Error('Automatic Gmail replies are not enabled; use reviewed drafts and human send');
-      if (input.mode === 'auto_faq' && (!process.env.GROQ_API_KEY || !(await getKnowledge()).some(x => x.approved))) {
-        throw new Error('Approved facts and AI key are required for automatic FAQ replies');
+      if (input.mode === 'auto_faq' && channel.type === 'telegram' && channel.businessOnly && !channel.businessEnabled) {
+        throw new Error('Connect Telegram Business with reply permission before enabling automatic answers');
+      }
+      if (input.mode === 'auto_faq' && !(await getKnowledge()).some(x => x.approved)) {
+        throw new Error('At least one owner-approved answer is required for automatic FAQ replies');
       }
       channel.mode = input.mode;
       return json(res, 200, { channel: await saveChannel(channel) });
