@@ -9,7 +9,7 @@ Vercel-ready omnichannel support control room. Customer messages stay in Telegra
 - Gmail OAuth 2.0 with offline refresh token, inbox synchronization and replies in the original email thread. Gmail is manual-review only; no unattended email sending.
 - Agentic decision flow: sensitive/account/payment/complaint and customer requests for a person always go to a human. An optional Groq model may **select** an exact owner-approved FAQ; it cannot create an unsourced answer or execute a refund, payment, account transfer, or credential disclosure.
 - Channel controls: add, disconnect, and set shadow/draft/auto-FAQ mode per channel. All new channels start in shadow mode. Human takeover stops agent replies for that conversation. The same control panel shows real conversations, suggestions, and event history.
-- Durable Redis REST storage, encrypted connection credentials, a private password-protected dashboard, same-origin write protection, and no committed secrets.
+- Durable Redis REST storage, AES-256-GCM record-level encryption with a separate cloud-stored key, encrypted connection credentials, a private password-protected dashboard, same-origin write protection, and no committed secrets.
 
 ## What is not yet connected
 
@@ -46,7 +46,7 @@ Requires Node 22+. `npm test` runs offline tests. `npm run dev` starts at `http:
 
 - A single admin password protects the control room. Add SSO/MFA and role-based access before inviting a wider team.
 - The webhook code verifies provider signatures/secrets. Real Vercel execution must be tested after deployment because rewrites and body parsing can differ from the local server.
-- Conversation content is stored in Redis without record-level encryption; use a trusted, access-controlled regional store and define a retention/deletion policy before handling sensitive customer data.
+- Conversation content is encrypted at record level in Redis and expires after 30 days. The owner can permanently erase a Relay conversation and its linked event history from the dashboard. The public privacy notice is at `/privacy.html`; update it before enabling any new data-sharing feature or connecting a different business use case.
 - Redis keys for conversation status are last-write-wins; add a stronger per-conversation lock or queue before high-volume automatic replies. The default shadow mode avoids unattended send races.
 - Media, attachments, voice, and WhatsApp templates currently go to human review or are not processed. They are not silently interpreted.
 - WhatsApp Cloud API and Telegram Business use official provider access. Do not scrape personal chats or bypass provider restrictions.

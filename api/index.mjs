@@ -4,7 +4,7 @@ import { command, getJson } from '../lib/store.mjs';
 import { channels, connectTelegram, connectWhatsapp, disableChannel, fetchGmailInbox,
   findWhatsApp, finishGmailOAuth, getChannel, gmailAuthUrl, publicChannel, saveChannel,
   verifyTelegramSecret } from '../lib/channels.mjs';
-import { getConversation, getKnowledge, getMessages, humanReply, ingestInbound,
+import { deleteConversation, getConversation, getKnowledge, getMessages, humanReply, ingestInbound,
   listConversations, listEvents, setConversationStatus, setKnowledge } from '../lib/engine.mjs';
 
 function json(res, status, value) {
@@ -159,6 +159,9 @@ export default async function handler(req, res) {
       const id = path.split('/').pop();
       const item = await getConversation(id);
       return item ? json(res, 200, { conversation: item, messages: await getMessages(id) }) : json(res, 404, { error: 'Not found' });
+    }
+    if (path.startsWith('/api/conversations/') && method === 'DELETE') {
+      return json(res, 200, await deleteConversation(path.split('/').pop()));
     }
     if (path === '/api/reply' && method === 'POST') {
       const input = await body(req);
