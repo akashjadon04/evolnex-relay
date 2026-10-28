@@ -12,9 +12,9 @@ Vercel-ready omnichannel support control room. Customer messages stay in Telegra
 - Owner alerts: an administrator generates a one-time, 10-minute link code in Relay and sends it to the Telegram bot from their own private chat. When a case needs review, the Vercel webhook sends that account a short alert with the chat name, channel, reason and panel link; customer message text is not copied into the alert. A test-alert button verifies delivery. No WhatsApp alert is configured.
 - Durable Redis REST storage, AES-256-GCM record-level encryption with a separate cloud-stored key, encrypted connection credentials, a private password-protected dashboard, same-origin write protection, and no committed secrets.
 
-## What is not yet connected
+## Live deployment status (28 October 2026)
 
-The included local preview has **no customer data**. The cloud deployment has encrypted Redis storage and a Telegram bot webhook, but the bot has **not** been granted access to any Telegram Business chat. Therefore this is not a live inbox integration yet. The connected Gmail account in Codex is separate from this app and does not confer credentials to it. A Groq API key only supplies optional FAQ selection, not Gmail or Telegram access. Do not call the app live until a consented end-to-end test shows an inbound message and a human reply in the original channel.
+The local preview has **no customer data**. The cloud deployment at `https://evolnex-relay.vercel.app/` has encrypted Redis storage, a Telegram Business bot connected to three selected, consented chats, and Groq-assisted selection of owner-approved FAQs. Real inbound messages, owner alerts and a native human reply have been observed. The channel is in Auto FAQs mode, and the offline suite verifies exact-match auto-replies, human requests and sensitive-request escalation. A real customer-origin automatic FAQ reply in Telegram has **not yet been witnessed**; do not present that specific path as live-verified until it is. Existing conversations under human takeover stay manual until closed. WhatsApp and Gmail are not connected. The Gmail account connected to Codex is separate from Relay.
 
 ## Local preview
 
@@ -47,7 +47,7 @@ Requires Node 22+. `npm test` runs offline tests. `npm run dev` starts at `http:
 
 - A single admin password protects the control room. Add SSO/MFA and role-based access before inviting a wider team.
 - The webhook code verifies provider signatures/secrets. Real Vercel execution must be tested after deployment because rewrites and body parsing can differ from the local server.
-- Conversation content is encrypted at record level in Redis and expires after 30 days. The owner can permanently erase a Relay conversation and its linked event history from the dashboard. The public privacy notice is at `/privacy.html`; update it before enabling any new data-sharing feature or connecting a different business use case.
+- Conversation and message records are encrypted at record level in Redis and expire after 30 days. Index entries may remain until cleaned up, although they contain opaque IDs only. The owner can permanently erase a Relay conversation and its linked event history from the dashboard. The public privacy notice is at `/privacy.html` and discloses the optional Groq FAQ-selection flow; review it before connecting a different business use case.
 - Redis keys for conversation status are last-write-wins; add a stronger per-conversation lock or queue before high-volume automatic replies. The default shadow mode avoids unattended send races.
 - Media, attachments, voice, and WhatsApp templates currently go to human review or are not processed. They are not silently interpreted.
 - WhatsApp Cloud API and Telegram Business use official provider access. Do not scrape personal chats or bypass provider restrictions.
@@ -55,4 +55,4 @@ Requires Node 22+. `npm test` runs offline tests. `npm run dev` starts at `http:
 
 ## Meeting-ready honest explanation
 
-"This is the secure control layer and native-channel workflow. A Telegram or WhatsApp customer continues chatting in the same app; routine approved questions can be handled automatically, while anything involving money, complaints or uncertainty appears here for our team. A human can take over and reply back in the original conversation. The dashboard and webhook flow are built and locally tested; your live channel connection and a short shadow-mode test are the remaining integration steps."
+"Relay is our own live Telegram Business support product, not a mock dashboard. Selected private-chat messages reach our cloud workspace, owner alerts and human replies work in the original Telegram chat, and the approved-FAQ automation passes our test suite. We are still verifying a customer-origin automatic FAQ reply live, and we won't claim WhatsApp, Gmail or any client's order system is connected to this product. For your business, we would build a separate, tailored proof only after you confirm the scope."
