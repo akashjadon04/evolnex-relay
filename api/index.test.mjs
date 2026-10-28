@@ -1,0 +1,67 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { Readable } from 'node:stream';
+import { randomBytes, scryptSync } from 'node:crypto';
+import handler from './index.mjs';
+import { encrypt } from '../lib/security.mjs';
+import { saveChannel } from '../lib/channels.mjs';
+
+process.env.LOCAL_DEV = '1';
+process.env.APP_URL = 'http://localhost:4199';
+process.env.MASTER_KEY = randomBytes(32).toString('base64');
+process.env.SESSION_SECRET = randomBytes(32).toString('hex');
+const salt = randomBytes(16).toString('hex');
+process.env.ADMIN_PASSWORD_HASH = `${salt}:${scryptSync('test-password', salt, 64).toString('hex')}`;
+
+async function request(method, path, input, headers = {}) {
+  const raw = input == null ? '' : JSON.stringify(input);
+  const req = Readable.from(raw ? [raw] : []);
+  req.method = method; req.url = path; req.headers = { ...headers };
+  const response = { statusCode: 200, headers: {}, setHeader(key, value) { this.headers[key.toLowerCase()] = value; },
+    end(value = '') { this.body = value; } };
+  await handler(req, response);
+  return { status: response.statusCode, headers: response.headers,
+    body: response.headers['content-type']?.includes('json') ? JSON.parse(response.body) : response.body };
+}
+
+test('private state requires authentication and login checks origin', async () => {
+  assert.equal((await request('GET', '/api/state')).status, 401);
+  assert.equal((await request('POST', '/api/login', { password: 'test-password' })).status, 403);
+  assert.equal((await request('POST', '/api/login', { password: 'wrong' }, { origin: process.env.APP_URL })).status, 401);
+});
+
+test('Telegram webhook verifies secret, stores one actual inbound event and deduplicates', async () => {
+  await saveChannel({ id: 'tg-api-test', type: 'telegram', name: 'Test Bot', identity: 'testbot',
+    enabled: true, mode: 'shadow', secret: encrypt({ token: 'test', webhookSecret: 'unit-secret' }) });
+  const update = { update_id: 190, business_message: { chat: { id: 555 }, message_id: 55,
+    date: Math.floor(Date.now() / 1000), business_connection_id: 'business-1',
+    from: { first_name: 'Nina' }, text: 'Hello, can someone help?' } };
+  const path = '/api/webhooks/telegram/tg-api-test';
+  assert.equal((await request('POST', path, update)).status, 403);
+  assert.equal((await request('POST', path, update, { 'x-telegram-bot-api-secret-token': 'wrong' })).status, 403);
+  assert.equal((await request('POST', path, update, { 'x-telegram-bot-api-secret-token': 'unit-secret' })).status, 200);
+  assert.equal((await request('POST', path, update, { 'x-telegram-bot-api-secret-token': 'unit-secret' })).status, 200);
+  const login = await request('POST', '/api/login', { password: 'test-password' }, { origin: process.env.APP_URL });
+  const cookie = login.headers['set-cookie'].split(';')[0];
+  const state = await request('GET', '/api/state', null, { cookie });
+  assert.equal(state.status, 200);
+  assert.equal(state.body.conversations.length, 1);
+  assert.equal(state.body.conversations[0].displayName, 'Nina');
+  const id = state.body.conversations[0].id;
+  const conversation = await request('GET', `/api/conversations/${id}`, null, { cookie });
+  assert.equal(conversation.body.messages.length, 1);
+  assert.equal(conversation.body.messages[0].text, update.business_message.text);
+});
+
+test('mutation endpoints require same-origin protection', async () => {
+  const login = await request('POST', '/api/login', { password: 'test-password' }, { origin: process.env.APP_URL });
+  const cookie = login.headers['set-cookie'].split(';')[0];
+  const result = await request('POST', '/api/knowledge', { items: [{ id: 'x', question: 'Hi', answer: 'Hello', approved: true }] }, { cookie });
+  assert.equal(result.status, 403);
+});
+
+test('WhatsApp verification fails closed without configured token', async () => {
+  delete process.env.WHATSAPP_VERIFY_TOKEN;
+  const result = await request('GET', '/api/webhooks/whatsapp?hub.mode=subscribe&hub.verify_token=&hub.challenge=x');
+  assert.equal(result.status, 403);
+});

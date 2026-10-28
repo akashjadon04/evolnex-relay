@@ -1,0 +1,57 @@
+# Evolnex Relay
+
+Vercel-ready omnichannel support control room. Customer messages stay in Telegram Business, WhatsApp Business, and Gmail; this app receives them through official APIs, creates a durable review queue, and sends a human operator's reply back through the same channel. It never pretends that a channel is connected before its credentials and provider webhook are configured.
+
+## What works in the code
+
+- Telegram Business webhook with secret-token verification, duplicate protection, business-connection tracking, and native replies using `business_connection_id`.
+- WhatsApp Cloud API webhook verification and HMAC signature validation, native replies, and enforcement of the 24-hour customer-service window.
+- Gmail OAuth 2.0 with offline refresh token, inbox synchronization and replies in the original email thread. Gmail is manual-review only; no unattended email sending.
+- Agentic decision flow: sensitive/account/payment/complaint and customer requests for a person always go to a human. An optional Groq model may **select** an exact owner-approved FAQ; it cannot create an unsourced answer or execute a refund, payment, account transfer, or credential disclosure.
+- Channel controls: add, disconnect, and set shadow/draft/auto-FAQ mode per channel. All new channels start in shadow mode. Human takeover stops agent replies for that conversation. The same control panel shows real conversations, suggestions, and event history.
+- Durable Redis REST storage, encrypted connection credentials, a private password-protected dashboard, same-origin write protection, and no committed secrets.
+
+## What is not yet connected
+
+The included local preview has **no customer data**. The connected Gmail account in Codex is separate from this app and does not confer credentials to it. A Groq API key only supplies language decisions, not Gmail or Telegram access. The production Vercel deployment additionally needs the environment variables below, a Redis store, and each platform's authorization. Do not call the app live until a genuine end-to-end test shows an inbound message and a human reply in the original channel.
+
+## Local preview
+
+Requires Node 22+. `npm test` runs offline tests. `npm run dev` starts at `http://127.0.0.1:4185` and prints a one-time local password. Its storage is empty and in-memory; local data disappears on restart. It never sends messages until a real channel is connected and an operator explicitly sends.
+
+## Vercel deployment
+
+1. Import this private repository into Vercel. The project root is this folder. `public/index.html` is the static dashboard; `api/index.mjs` is the serverless backend. `vercel.json` routes `/api/*` and sets a once-daily Gmail scan compatible with Vercel Hobby. Near-real-time Gmail requires Gmail push notifications or a Pro/external scheduler.
+2. Create an Upstash Redis REST database in a suitable region and set `UPSTASH_REDIS_REST_URL` and `UPSTASH_REDIS_REST_TOKEN` in Vercel. Choose an appropriate data region for customer privacy. Do not deploy with `LOCAL_DEV=1`.
+3. Set `APP_URL` to the exact HTTPS production domain. Generate a unique 32-byte base64 `MASTER_KEY`, a random `SESSION_SECRET` (32+ characters), a random `CRON_SECRET` (16+ characters), and `ADMIN_PASSWORD_HASH` in `salt:scrypt64hex` format. One way to generate these locally:
+
+   ```sh
+   node -e "const c=require('node:crypto');const p=process.argv[1],s=c.randomBytes(16).toString('hex');console.log('MASTER_KEY='+c.randomBytes(32).toString('base64'));console.log('SESSION_SECRET='+c.randomBytes(32).toString('hex'));console.log('CRON_SECRET='+c.randomBytes(32).toString('hex'));console.log('ADMIN_PASSWORD_HASH='+s+':'+c.scryptSync(p,s,64).toString('hex'))" 'your-private-password'
+   ```
+
+   Enter these only in Vercel's encrypted environment-variable settings, never in this repository or a chat. Redeploy after changing production variables.
+4. Open the dashboard, sign in, and connect a channel. Check that the channel appears in shadow mode, send a real test message from another account, and verify that it appears in the queue. Use the human reply button and verify delivery in the original app. Only then consider enabling approved-FAQ automation.
+
+## Platform-specific connection
+
+**Telegram Business:** Create your bot with @BotFather, enable Secretary Mode, and connect it in Telegram Business with `can_reply`. Paste its token into the dashboard's secure connection field. Relay verifies `getMe`, registers a webhook with a random secret, and waits for `business_connection` and `business_message` updates. If rights are not verified, no live reply is claimed. Bot API replies are limited by Telegram's Business permissions and recent inbound messages. See [official Business bot documentation](https://core.telegram.org/bots/features#business-bots).
+
+**WhatsApp:** This needs a Meta WhatsApp Business Cloud API app, phone-number ID, permanent access token, App Secret, and webhook verify token. Set `WHATSAPP_APP_SECRET` and `WHATSAPP_VERIFY_TOKEN` on Vercel. In Meta, subscribe to messages and use `https://YOUR-DOMAIN/api/webhooks/whatsapp`. Then add the phone-number ID and access token in Relay. A personal WhatsApp number alone cannot be connected through the Cloud API. Replies require the customer-service window or an approved template; this app currently supports the window, not template sends.
+
+**Gmail:** Create a Google Cloud OAuth web client with Gmail API enabled. Add `https://YOUR-DOMAIN/api/oauth/google/callback` as the authorized redirect. Set `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET` on Vercel. In Relay, choose **+ Gmail** and grant the requested read/send scopes to the intended account. Google treats these scopes as restricted and may require app verification for broader production use. The refresh token is encrypted in the database. The app scans on demand and daily via Vercel Hobby cron. See [Google OAuth](https://developers.google.com/identity/protocols/oauth2/web-server), [Gmail scopes](https://developers.google.com/workspace/gmail/api/auth/scopes), and [Vercel cron limits](https://vercel.com/docs/cron-jobs/usage-and-pricing).
+
+**AI:** Set `GROQ_API_KEY` in Vercel if you want knowledge selection. It does not grant channel access. Add exact owner-approved answers in the dashboard. Do not enter customer secrets in FAQs. New channel mode remains shadow; `auto_faq` is available only for Telegram/WhatsApp and only for low-risk questions with an approved exact answer. Gmail replies always require a human. Model-selected text is not sent as written; Relay sends the approved answer verbatim.
+
+## Security and limitations before production
+
+- A single admin password protects the control room. Add SSO/MFA and role-based access before inviting a wider team.
+- The webhook code verifies provider signatures/secrets. Real Vercel execution must be tested after deployment because rewrites and body parsing can differ from the local server.
+- Conversation content is stored in Redis without record-level encryption; use a trusted, access-controlled regional store and define a retention/deletion policy before handling sensitive customer data.
+- Redis keys for conversation status are last-write-wins; add a stronger per-conversation lock or queue before high-volume automatic replies. The default shadow mode avoids unattended send races.
+- Media, attachments, voice, and WhatsApp templates currently go to human review or are not processed. They are not silently interpreted.
+- WhatsApp Cloud API and Telegram Business use official provider access. Do not scrape personal chats or bypass provider restrictions.
+- BGMI account transactions are not automated. Payments, refunds, account access and credentials stay manual.
+
+## Meeting-ready honest explanation
+
+"This is the secure control layer and native-channel workflow. A Telegram or WhatsApp customer continues chatting in the same app; routine approved questions can be handled automatically, while anything involving money, complaints or uncertainty appears here for our team. A human can take over and reply back in the original conversation. The dashboard and webhook flow are built and locally tested; your live channel connection and a short shadow-mode test are the remaining integration steps."
