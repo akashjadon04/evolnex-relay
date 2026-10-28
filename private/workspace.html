@@ -97,6 +97,7 @@ async function openConversation(id,navigate=true){
   $('insight-title').textContent=current.status==='needs_human'?'Human review required':current.status==='draft_ready'?'Suggested answer':'Conversation status';
   const acknowledged=result.messages.some(m=>m.direction==='out'&&m.actor==='agent'&&/Akash|आकाश/.test(m.text));
   $('insight-body').textContent=current.status==='human_active'?'You took over this chat. Relay is paused until you select Resume assistant.':
+    current.status==='closed'?'This case is closed. Relay can answer a new incoming message in this chat.':
     current.reason==='sensitive_request'?'This needs Akash’s decision. Relay has not approved a payment, sale, refund or account action.'+(acknowledged?' The chat received a handoff acknowledgement.':''):
     current.reason==='requested_human'?'The visitor asked for Akash. Relay can keep helping with general questions while the owner alert waits for review.':
     current.reason==='concierge_replied'?'Relay handled an ordinary message in the original chat. No owner alert or business decision was made.':
