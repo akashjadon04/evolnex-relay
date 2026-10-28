@@ -14,7 +14,7 @@ Vercel-ready omnichannel support control room. Customer messages stay in Telegra
 
 ## Live deployment status (28 October 2026)
 
-The local preview has **no customer data**. The cloud deployment at `https://evolnex-relay.vercel.app/` has encrypted Redis storage, a Telegram Business bot connected to three selected, consented chats, and Groq-assisted selection of owner-approved FAQs. Real inbound messages, owner alerts and a native human reply have been observed. The channel is in Auto FAQs mode, and the offline suite verifies exact-match auto-replies, human requests and sensitive-request escalation. A real customer-origin automatic FAQ reply in Telegram has **not yet been witnessed**; do not present that specific path as live-verified until it is. Existing conversations under human takeover stay manual until closed. WhatsApp and Gmail are not connected. The Gmail account connected to Codex is separate from Relay.
+The local preview has **no customer data**. The cloud deployment at `https://evolnex-relay.vercel.app/` has encrypted Redis storage, a Telegram Business bot connected to three selected, consented chats, and Groq-assisted selection of four owner-approved general FAQs. Real inbound messages, owner alerts and native human replies have been observed. The channel is in Auto FAQs mode, and the offline suite verifies exact-match auto-replies, human requests and sensitive-request escalation. A real customer-origin automatic FAQ reply in Telegram has **not yet been witnessed**; do not present that specific path as live-verified until it is. Existing conversations under human takeover stay manual until closed. WhatsApp and Gmail are not connected. The Gmail account connected to Codex is separate from Relay.
 
 ## Local preview
 
