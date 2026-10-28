@@ -81,6 +81,8 @@ test('Telegram Business owner messages cannot become customer conversations', as
   const login = await request('POST', '/api/login', { password: 'test-password' }, { origin: process.env.APP_URL });
   const state = await request('GET', '/api/state', null, { cookie: login.headers['set-cookie'].split(';')[0] });
   assert.equal(state.body.conversations.some(c => c.displayName === 'Owner'), false);
+  assert.equal(state.body.conversations.find(c => c.displayName === 'Nina').status, 'human_active');
+  assert.equal(state.body.conversations.find(c => c.displayName === 'Nina').reason, 'owner_replied_in_telegram');
 });
 
 test('Business-only Telegram ignores ordinary bot chats and messages from other connections', async () => {

@@ -39,7 +39,9 @@
   </main>
   <script>
     const form=document.getElementById('login-form');
-    fetch('/api/session',{credentials:'same-origin',cache:'no-store'}).then(r=>{if(r.ok)location.replace('/workspace')}).catch(()=>{});
+    const caseId=new URL(location.href).searchParams.get('case');
+    const destination=caseId&&/^[a-f0-9]{32}$/.test(caseId)?'/workspace?case='+caseId:'/workspace';
+    fetch('/api/session',{credentials:'same-origin',cache:'no-store'}).then(r=>{if(r.ok)location.replace(destination)}).catch(()=>{});
     form.addEventListener('submit',async event=>{
       event.preventDefault();
       const button=document.getElementById('submit');
@@ -49,7 +51,7 @@
         const response=await fetch('/api/login',{method:'POST',credentials:'same-origin',headers:{'Content-Type':'application/json'},body:JSON.stringify({password:document.getElementById('password').value})});
         if(!response.ok)throw new Error('Password not accepted. Please try again.');
         document.getElementById('password').value='';
-        location.replace('/workspace');
+        location.replace(destination);
       }catch(e){error.textContent=e.message;button.disabled=false}
     });
   </script>

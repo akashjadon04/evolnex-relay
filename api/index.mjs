@@ -6,7 +6,7 @@ import { channels, connectTelegram, connectWhatsapp, disableChannel, fetchGmailI
   findWhatsApp, finishGmailOAuth, getChannel, getTelegramBusinessConnection, gmailAuthUrl, publicChannel, saveChannel,
   verifyTelegramSecret } from '../lib/channels.mjs';
 import { deleteConversation, getConversation, getKnowledge, getMessages, humanReply, ingestInbound,
-  listConversations, listEvents, setConversationStatus, setKnowledge } from '../lib/engine.mjs';
+  listConversations, listEvents, noteOwnerReply, setConversationStatus, setKnowledge } from '../lib/engine.mjs';
 import { consumeOwnerLinkMessage, createOwnerLinkCode, notificationStatus, sendOwnerTestAlert } from '../lib/notifications.mjs';
 import { addMeetingSlot, listMeetingSlots, removeMeetingSlot } from '../lib/meetings.mjs';
 
@@ -79,7 +79,8 @@ export default async function handler(req, res) {
     if (path === '/api/private/workspace' && method === 'GET') {
       if (!validSession(getCookie(req, 'evolnex_session'))) {
         res.statusCode = 302;
-        res.setHeader('Location', '/');
+        const caseId = new URL(req.url, process.env.APP_URL || 'http://localhost:3000').searchParams.get('case');
+        res.setHeader('Location', caseId && /^[a-f0-9]{32}$/.test(caseId) ? `/?case=${caseId}` : '/');
         res.setHeader('Cache-Control', 'no-store');
         return res.end();
       }
@@ -112,6 +113,11 @@ export default async function handler(req, res) {
         channel.businessOwnerId = String(connection.user?.id || '');
         if (!channel.businessOwnerId) throw new Error('Business account owner could not be verified');
         await saveChannel(channel);
+      }
+      if (update.business_message && channel.businessEnabled && message?.chat?.id &&
+          String(message.from?.id || '') === channel.businessOwnerId) {
+        await noteOwnerReply(channel.id, String(message.chat.id));
+        return json(res, 200, { ok: true });
       }
       const permittedBusinessMessage = Boolean(update.business_message && channel.businessEnabled &&
         message?.business_connection_id === channel.businessConnectionId &&
