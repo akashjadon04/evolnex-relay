@@ -70,7 +70,7 @@ export default async function handler(req, res) {
   const path = pathOf(req);
   const method = req.method || 'GET';
   try {
-    if (path === '/api/health') return json(res, 200, { ok: true, storageConfigured: Boolean(process.env.UPSTASH_REDIS_REST_URL),
+    if (path === '/api/health') return json(res, 200, { ok: true, storageConfigured: Boolean(process.env.UPSTASH_REDIS_REST_URL || process.env.KV_REST_API_URL),
       aiConfigured: Boolean(process.env.GROQ_API_KEY), cloud: Boolean(process.env.VERCEL) });
 
     if (path.startsWith('/api/webhooks/telegram/') && method === 'POST') {
@@ -149,7 +149,7 @@ export default async function handler(req, res) {
       channels: await channels(), conversations: await listConversations(), events: await listEvents(),
       knowledge: await getKnowledge(), aiConfigured: Boolean(process.env.GROQ_API_KEY),
       gmailOAuthConfigured: Boolean(process.env.GOOGLE_CLIENT_ID && process.env.GOOGLE_CLIENT_SECRET),
-      cloud: Boolean(process.env.VERCEL), storageConfigured: Boolean(process.env.UPSTASH_REDIS_REST_URL),
+      cloud: Boolean(process.env.VERCEL), storageConfigured: Boolean(process.env.UPSTASH_REDIS_REST_URL || process.env.KV_REST_API_URL),
     });
     if (path.startsWith('/api/conversations/') && method === 'GET') {
       const id = path.split('/').pop();
