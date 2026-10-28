@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { Readable } from 'node:stream';
 import { randomBytes, scryptSync } from 'node:crypto';
-import handler from './index.mjs';
+import handler from '../api/index.mjs';
 import { encrypt } from '../lib/security.mjs';
 import { saveChannel } from '../lib/channels.mjs';
 
