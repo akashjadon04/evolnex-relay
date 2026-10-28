@@ -7,6 +7,7 @@ import { channels, connectTelegram, connectWhatsapp, disableChannel, fetchGmailI
 import { deleteConversation, getConversation, getKnowledge, getMessages, humanReply, ingestInbound,
   listConversations, listEvents, setConversationStatus, setKnowledge } from '../lib/engine.mjs';
 import { consumeOwnerLinkMessage, createOwnerLinkCode, notificationStatus, sendOwnerTestAlert } from '../lib/notifications.mjs';
+import { addMeetingSlot, listMeetingSlots, removeMeetingSlot } from '../lib/meetings.mjs';
 
 function json(res, status, value) {
   res.statusCode = status;
@@ -168,7 +169,15 @@ export default async function handler(req, res) {
       gmailOAuthConfigured: Boolean(process.env.GOOGLE_CLIENT_ID && process.env.GOOGLE_CLIENT_SECRET),
       cloud: Boolean(process.env.VERCEL), storageConfigured: Boolean(process.env.UPSTASH_REDIS_REST_URL || process.env.KV_REST_API_URL),
       notificationOwner: await notificationStatus(),
+      meetings: await listMeetingSlots(),
     });
+    if (path === '/api/meetings/slots' && method === 'POST') {
+      const input = await body(req);
+      return json(res, 200, { slot: await addMeetingSlot(input.startsAt) });
+    }
+    if (path.startsWith('/api/meetings/slots/') && method === 'DELETE') {
+      return json(res, 200, await removeMeetingSlot(path.split('/').pop()));
+    }
     if (path === '/api/notifications/telegram/link-code' && method === 'POST') {
       const input = await body(req);
       const active = (await channels()).find(c => c.type === 'telegram' && c.enabled && (!input.channelId || c.id === input.channelId));
