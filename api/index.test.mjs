@@ -35,13 +35,13 @@ test('Telegram webhook verifies secret, stores one actual inbound event and dedu
     businessOnly: true, enabled: true, mode: 'shadow', secret: encrypt({ token: 'test', webhookSecret: 'unit-secret' }) });
   const update = { update_id: 190, business_message: { chat: { id: 555 }, message_id: 55,
     date: Math.floor(Date.now() / 1000), business_connection_id: 'business-1',
-    from: { first_name: 'Nina' }, text: 'Hello, can someone help?' } };
+    from: { id: 555, first_name: 'Nina' }, text: 'Hello, can someone help?' } };
   const path = '/api/webhooks/telegram/tg-api-test';
   assert.equal((await request('POST', path, update)).status, 403);
   assert.equal((await request('POST', path, update, { 'x-telegram-bot-api-secret-token': 'wrong' })).status, 403);
   assert.equal((await request('POST', path, update, { 'x-telegram-bot-api-secret-token': 'unit-secret' })).status, 200);
   assert.equal((await request('POST', path, { update_id: 189, business_connection: { id: 'business-1', is_enabled: true,
-    rights: { can_reply: true } } }, { 'x-telegram-bot-api-secret-token': 'unit-secret' })).status, 200);
+    user: { id: 777, first_name: 'Owner' }, rights: { can_reply: true } } }, { 'x-telegram-bot-api-secret-token': 'unit-secret' })).status, 200);
   assert.equal((await request('POST', path, update, { 'x-telegram-bot-api-secret-token': 'unit-secret' })).status, 200);
   assert.equal((await request('POST', path, update, { 'x-telegram-bot-api-secret-token': 'unit-secret' })).status, 200);
   const login = await request('POST', '/api/login', { password: 'test-password' }, { origin: process.env.APP_URL });
@@ -54,6 +54,19 @@ test('Telegram webhook verifies secret, stores one actual inbound event and dedu
   const conversation = await request('GET', `/api/conversations/${id}`, null, { cookie });
   assert.equal(conversation.body.messages.length, 1);
   assert.equal(conversation.body.messages[0].text, update.business_message.text);
+});
+
+test('Telegram Business owner messages cannot become customer conversations', async () => {
+  const path = '/api/webhooks/telegram/tg-api-test';
+  const header = { 'x-telegram-bot-api-secret-token': 'unit-secret' };
+  const result = await request('POST', path, { update_id: 191, business_message: {
+    chat: { id: 555, type: 'private' }, from: { id: 777, first_name: 'Owner' },
+    business_connection_id: 'business-1', text: 'My own outgoing message',
+    date: Math.floor(Date.now() / 1000) } }, header);
+  assert.equal(result.status, 200);
+  const login = await request('POST', '/api/login', { password: 'test-password' }, { origin: process.env.APP_URL });
+  const state = await request('GET', '/api/state', null, { cookie: login.headers['set-cookie'].split(';')[0] });
+  assert.equal(state.body.conversations.some(c => c.displayName === 'Owner'), false);
 });
 
 test('Business-only Telegram ignores ordinary bot chats and messages from other connections', async () => {
@@ -126,9 +139,9 @@ test('owner alerts link by one-time code and notify without copying customer tex
     assert.equal((await request('GET', '/api/state', null, auth)).body.notificationOwner.linked, true);
     assert.equal(sent.length, 1);
     await request('POST', webhook, { update_id: 9101, business_connection: { id: 'alert-business',
-      is_enabled: true, rights: { can_reply: true } } }, header);
+      is_enabled: true, user: { id: 700 }, rights: { can_reply: true } } }, header);
     await request('POST', webhook, { update_id: 9102, business_message: { chat: { id: 701 },
-      from: { first_name: 'Test Customer' }, business_connection_id: 'alert-business',
+      from: { id: 701, first_name: 'Test Customer' }, business_connection_id: 'alert-business',
       text: 'Refund my secret payment reference 123', date: Math.floor(Date.now() / 1000) } }, header);
     assert.equal(sent.length, 2);
     assert.match(sent[1].text, /Test Customer/);

@@ -2,7 +2,7 @@ import { createHmac, timingSafeEqual } from 'node:crypto';
 import { assertSameOrigin, decrypt, getCookie, makeSession, passwordMatches, randomId, safeEqual, validSession } from '../lib/security.mjs';
 import { command, getJson } from '../lib/store.mjs';
 import { channels, connectTelegram, connectWhatsapp, disableChannel, fetchGmailInbox,
-  findWhatsApp, finishGmailOAuth, getChannel, gmailAuthUrl, publicChannel, saveChannel,
+  findWhatsApp, finishGmailOAuth, getChannel, getTelegramBusinessConnection, gmailAuthUrl, publicChannel, saveChannel,
   verifyTelegramSecret } from '../lib/channels.mjs';
 import { deleteConversation, getConversation, getKnowledge, getMessages, humanReply, ingestInbound,
   listConversations, listEvents, setConversationStatus, setKnowledge } from '../lib/engine.mjs';
@@ -82,12 +82,23 @@ export default async function handler(req, res) {
         const connection = update.business_connection;
         channel.businessEnabled = Boolean(connection.is_enabled && connection.rights?.can_reply);
         channel.businessConnectionId = channel.businessEnabled ? connection.id : null;
+        channel.businessOwnerId = channel.businessEnabled ? String(connection.user?.id || '') : null;
         await saveChannel(channel);
       }
       const message = update.business_message || update.message;
       if (update.message && await consumeOwnerLinkMessage(channel, update.message)) return json(res, 200, { ok: true });
+      // Telegram also forwards messages written by the Business account owner. They are
+      // not customer enquiries; treating them as inbound can cause self-reply loops.
+      if (update.business_message && channel.businessEnabled && !channel.businessOwnerId) {
+        const connection = await getTelegramBusinessConnection(channel);
+        channel.businessOwnerId = String(connection.user?.id || '');
+        if (!channel.businessOwnerId) throw new Error('Business account owner could not be verified');
+        await saveChannel(channel);
+      }
       const permittedBusinessMessage = Boolean(update.business_message && channel.businessEnabled &&
-        message?.business_connection_id === channel.businessConnectionId);
+        message?.business_connection_id === channel.businessConnectionId &&
+        message.from?.id &&
+        String(message.from?.id || '') !== channel.businessOwnerId);
       const permittedDirectMessage = Boolean(update.message && !channel.businessOnly && message.chat?.type === 'private');
       if (message?.chat?.id && !message.from?.is_bot && (permittedBusinessMessage || permittedDirectMessage)) {
         await ingestInbound({ channelId: channel.id, externalId: String(message.chat.id),
