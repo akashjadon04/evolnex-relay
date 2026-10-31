@@ -5,7 +5,7 @@ import { command, getJson } from '../lib/store.mjs';
 import { channels, connectTelegram, connectWhatsapp, disableChannel, fetchGmailInbox,
   findWhatsApp, finishGmailOAuth, getChannel, getTelegramBusinessConnection, gmailAuthUrl, publicChannel, saveChannel,
   verifyTelegramSecret } from '../lib/channels.mjs';
-import { deleteConversation, getConversation, getKnowledge, getMessages, humanReply, ingestInbound,
+import { deleteConversation, drainPendingTelegram, getConversation, getKnowledge, getMessages, humanReply, ingestInbound,
   listConversations, listEvents, markConversationRead, noteOwnerReply, setConversationStatus, setKnowledge } from '../lib/engine.mjs';
 import { consumeOwnerLinkMessage, createOwnerLinkCode, notificationStatus, sendOwnerTestAlert } from '../lib/notifications.mjs';
 import { addMeetingSlot, listMeetingSlots, removeMeetingSlot } from '../lib/meetings.mjs';
@@ -204,7 +204,9 @@ export default async function handler(req, res) {
     });
     if (path === '/api/availability' && method === 'POST') {
       const input = await body(req);
-      return json(res, 200, { availability: await setAvailability(input.mode) });
+      const availability = await setAvailability(input.mode);
+      const recovery = availability.mode === 'away' ? await drainPendingTelegram() : null;
+      return json(res, 200, { availability, recovery });
     }
     if (path === '/api/meetings/slots' && method === 'POST') {
       const input = await body(req);

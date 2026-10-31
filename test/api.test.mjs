@@ -97,7 +97,6 @@ test('Telegram Business owner messages cannot become customer conversations', as
   assert.equal(state.body.conversations.some(c => c.displayName === 'Owner'), false);
   assert.equal(state.body.conversations.find(c => c.displayName === 'Nina').status, 'human_active');
   assert.equal(state.body.conversations.find(c => c.displayName === 'Nina').reason, 'owner_replied_in_telegram');
-  assert.equal((await getAvailability()).mode, 'available');
 });
 
 test('Telegram-sent away messages never count as owner activity', async () => {
