@@ -247,7 +247,7 @@ test('Groq fallback resilience: passes json_object to Groq and succeeds seamless
     assert.ok(groqRequestBody, 'Groq should have been invoked as fallback');
     // Verify Groq received json_object rather than json_schema (which Groq rejects with 400)
     assert.deepEqual(groqRequestBody.response_format, { type: 'json_object' });
-    assert.equal(groqRequestBody.reasoning_effort, 'low');
+    assert.equal(groqRequestBody.reasoning_effort, undefined, 'Must not send reasoning_effort to Groq');
     assert.match(reply, /scalable cloud microservices/);
     assert.match(reply, /Relay/);
   } finally {
@@ -255,11 +255,16 @@ test('Groq fallback resilience: passes json_object to Groq and succeeds seamless
   }
 });
 
-test('safeParseJson robustness: handles markdown fences, unescaped quotes, and truncated objects', () => {
+test('safeParseJson robustness: handles thinking tags, markdown fences, unescaped quotes, and truncated objects', () => {
   // Truncated closing brace
   const truncated = '{"reply": "We can build your full-stack SaaS platform using Next.js and Node.js.';
   const resTrunc = safeParseJson(truncated);
   assert.equal(resTrunc.reply, 'We can build your full-stack SaaS platform using Next.js and Node.js.');
+
+  // Reasoning thinking tags stripped
+  const withThinking = '<think>I need to answer the user about Flutter apps.</think>{"reply": "Yes, we build Flutter apps."}';
+  const resThinking = safeParseJson(withThinking);
+  assert.equal(resThinking.reply, 'Yes, we build Flutter apps.');
 
   // Markdown fences with leading text
   const fenced = 'Thinking completed.\n```json\n{"reply": "Yes, we build Flutter apps."}\n```';
@@ -270,6 +275,118 @@ test('safeParseJson robustness: handles markdown fences, unescaped quotes, and t
   const trailing = '{"reply": "Fixed milestones starting at 2 weeks."}\nNote: this is subject to scope.';
   const resTrailing = safeParseJson(trailing);
   assert.equal(resTrailing.reply, 'Fixed milestones starting at 2 weeks.');
+
+  // Alternative field names (e.g. response or message)
+  const altKey = '{"response": "Autonomous AI workflows engineered in Python."}';
+  const resAlt = safeParseJson(altKey);
+  assert.equal(resAlt.reply, 'Autonomous AI workflows engineered in Python.');
+});
+
+test('Anti-canned resilience: payment gateway inquiry does not falsely trigger canned fallback', async () => {
+  process.env.OPENROUTER_API_KEY = 'mock-or-key';
+  process.env.GROQ_API_KEY = 'mock-groq-key';
+
+  globalThis.fetch = async (url) => {
+    if (url.includes('openrouter.ai')) {
+      return {
+        ok: true,
+        json: async () => ({
+          choices: [{
+            message: {
+              content: JSON.stringify({
+                reply: 'We integrate payment gateways like Stripe and Razorpay with secure webhooks and AES-256 encrypted token handling.',
+              }),
+            },
+          }],
+        }),
+      };
+    }
+    throw new Error('Unexpected call: ' + url);
+  };
+
+  try {
+    const reply = await conciergeReply({
+      text: 'Can you integrate payment gateways like Stripe or Razorpay for our marketplace?',
+      language: 'en',
+      history: [],
+    });
+
+    assert.ok(reply, 'Reply must not be empty');
+    assert.match(reply, /Stripe/i);
+    assert.match(reply, /payment gateways/i);
+
+    // Verify it NEVER falls back to canned response
+    for (const canned of CANNED_RESPONSES) {
+      assert.notEqual(reply.trim(), canned);
+    }
+  } finally {
+    globalThis.fetch = origFetch;
+  }
+});
+
+test('Anti-leak resilience: thinking tags from reasoning models are completely stripped from reply', async () => {
+  process.env.OPENROUTER_API_KEY = 'mock-or-key';
+
+  globalThis.fetch = async (url) => {
+    return {
+      ok: true,
+      json: async () => ({
+        choices: [{
+          message: {
+            content: '<think>\nThe visitor is asking about mobile apps. Akash has experience in Flutter.\nLet us mention Flutter.\n</think>\n{"reply": "We engineer cross-platform Flutter applications with sprint-based milestones."}',
+          },
+        }],
+      }),
+    };
+  };
+
+  try {
+    const reply = await conciergeReply({
+      text: 'Do you develop cross-platform mobile apps?',
+      language: 'en',
+      history: [],
+    });
+
+    assert.ok(reply, 'Reply must not be empty');
+    assert.doesNotMatch(reply, /<think>/i, 'Reply must never contain <think> tags');
+    assert.doesNotMatch(reply, /<\/think>/i, 'Reply must never contain </think> tags');
+    assert.match(reply, /Flutter/i);
+  } finally {
+    globalThis.fetch = origFetch;
+  }
+});
+
+test('Schema resilience: alternative single-key JSON from LLM is extracted without canned fallback', async () => {
+  process.env.OPENROUTER_API_KEY = 'mock-or-key';
+
+  globalThis.fetch = async (url) => {
+    return {
+      ok: true,
+      json: async () => ({
+        choices: [{
+          message: {
+            content: '{"response": "We build scalable Next.js and Node.js web applications tailored to your requirements."}',
+          },
+        }],
+      }),
+    };
+  };
+
+  try {
+    const reply = await conciergeReply({
+      text: 'What web frameworks do you work with?',
+      language: 'en',
+      history: [],
+    });
+
+    assert.ok(reply, 'Reply must not be empty');
+    assert.match(reply, /Next\.js/i);
+    for (const canned of CANNED_RESPONSES) {
+      assert.notEqual(reply.trim(), canned);
+    }
+  } finally {
+    globalThis.fetch = origFetch;
+  }
 });
 
 test('End-to-End Ingest: Telegram auto_faq inquiry dispatches intelligent AI reply and records outbound', async () => {
@@ -369,4 +486,108 @@ test('Security & Escalation: sensitive inquiries are NEVER answered by AI with c
 
   assert.equal(result.reason, 'sensitive_request');
   assert.equal(result.status, 'needs_human');
+});
+
+test('End-to-End Ingest: WhatsApp auto_faq channel dispatches intelligent AI reply', async () => {
+  process.env.USE_REAL_AI = '1';
+  process.env.OPENROUTER_API_KEY = DEFAULT_OPENROUTER_KEY;
+  process.env.GROQ_API_KEY = 'groq-resilience-key';
+
+  const waChannelId = 'wa-live-channel';
+  await saveChannel({
+    id: waChannelId,
+    type: 'whatsapp',
+    name: 'WhatsApp Business',
+    identity: '1234567890',
+    enabled: true,
+    mode: 'auto_faq',
+    secret: encrypt({ accessToken: 'wa-token', verifyToken: 'wa-verify' }),
+  });
+
+  const waDispatches = [];
+  globalThis.fetch = async (url, options) => {
+    if (String(url).includes('graph.facebook.com')) {
+      const payload = JSON.parse(options.body);
+      waDispatches.push(payload);
+      return { ok: true, json: async () => ({ messages: [{ id: 'wa-msg-1' }] }) };
+    }
+    if (String(url).includes('openrouter.ai')) {
+      return origFetch(url, options);
+    }
+    if (String(url).includes('api.groq.com')) {
+      return {
+        ok: true,
+        json: async () => ({
+          choices: [{
+            message: {
+              content: JSON.stringify({
+                reply: 'We specialize in React Native and Flutter mobile applications. What platforms do you target?',
+              }),
+            },
+          }],
+        }),
+      };
+    }
+    return origFetch(url, options);
+  };
+
+  try {
+    const inbound = {
+      channelId: waChannelId,
+      externalId: '+919988776655',
+      externalMessageId: 'wa-in-001',
+      text: 'Hello, we want to develop a cross-platform mobile app for our business.',
+      displayName: 'WhatsApp Lead',
+    };
+
+    const result = await ingestInbound(inbound);
+    assert.equal(result.status, 'needs_human');
+    assert.equal(result.reason, 'lead_inquiry');
+
+    assert.equal(waDispatches.length, 1, 'Should have sent 1 WhatsApp message');
+    assert.equal(waDispatches[0].messaging_product, 'whatsapp');
+    assert.equal(waDispatches[0].to, '+919988776655');
+    assert.match(waDispatches[0].text.body, /Flutter|mobile|platform|Relay/i);
+
+    for (const canned of CANNED_RESPONSES) {
+      assert.notEqual(waDispatches[0].text.body.trim(), canned);
+    }
+  } finally {
+    globalThis.fetch = origFetch;
+    delete process.env.USE_REAL_AI;
+  }
+});
+
+test('Concierge: cleanly truncates Hindi responses at danda sentence boundary', async () => {
+  process.env.OPENROUTER_API_KEY = 'mock-or-key';
+
+  // Build a Hindi response over 1200 characters with dandas
+  const longHindiSentence = 'हम उच्च प्रदर्शन वाले मोबाइल और वेब एप्लिकेशन बनाते हैं जो आपके व्यवसाय के अनुकूल हैं। '.repeat(20);
+  assert.ok(longHindiSentence.length > 1200);
+
+  globalThis.fetch = async () => {
+    return {
+      ok: true,
+      json: async () => ({
+        choices: [{
+          message: {
+            content: JSON.stringify({ reply: longHindiSentence }),
+          },
+        }],
+      }),
+    };
+  };
+
+  try {
+    const reply = await conciergeReply({
+      text: 'क्या आप मोबाइल ऐप बना सकते हैं?',
+      language: 'hi',
+      history: [],
+    });
+
+    assert.ok(reply.length <= 1300, 'Reply should be cleanly truncated');
+    assert.match(reply, /।$/, 'Truncated reply must end cleanly at a Hindi sentence boundary (danda)');
+  } finally {
+    globalThis.fetch = origFetch;
+  }
 });
