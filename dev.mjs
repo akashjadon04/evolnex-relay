@@ -5,6 +5,7 @@ import handler from './api/index.mjs';
 
 const port = Number(process.env.PORT || 4185);
 process.env.LOCAL_DEV = '1';
+process.env.OPENROUTER_API_KEY ||= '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';
 process.env.APP_URL ||= `http://127.0.0.1:${port}`;
 process.env.MASTER_KEY ||= randomBytes(32).toString('base64');
 process.env.SESSION_SECRET ||= randomBytes(32).toString('hex');

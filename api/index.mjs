@@ -75,7 +75,7 @@ export default async function handler(req, res) {
   const method = req.method || 'GET';
   try {
     if (path === '/api/health') return json(res, 200, { ok: true, storageConfigured: Boolean(process.env.UPSTASH_REDIS_REST_URL || process.env.KV_REST_API_URL),
-      aiConfigured: Boolean(process.env.GROQ_API_KEY), cloud: Boolean(process.env.VERCEL) });
+      aiConfigured: Boolean(process.env.OPENROUTER_API_KEY || process.env.GROQ_API_KEY || (process.env.VERCEL && !process.env.DISABLE_AI)), cloud: Boolean(process.env.VERCEL) });
 
     if (path === '/api/private/workspace' && method === 'GET') {
       if (!validSession(getCookie(req, 'evolnex_session'))) {
