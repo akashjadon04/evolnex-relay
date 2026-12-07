@@ -1,0 +1,81 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1440 560" role="img" aria-labelledby="title desc">
+<title id="title">How Akash builds software</title>
+<desc id="desc">A four-stage system-building loop: understand the work, design boundaries, build with operator controls, and observe outcomes. Three principles sit around the loop: clarity, human control, and visible behavior.</desc>
+<defs>
+  <linearGradient id="bgC" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#111b24"/><stop offset=".52" stop-color="#122c2e"/><stop offset="1" stop-color="#0e1b20"/></linearGradient>
+  <linearGradient id="routeC" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#a7f09b"/><stop offset=".5" stop-color="#6cded0"/><stop offset="1" stop-color="#b9a8ff"/></linearGradient>
+  <radialGradient id="haloC"><stop stop-color="#71dfbf" stop-opacity=".2"/><stop offset="1" stop-color="#71dfbf" stop-opacity="0"/></radialGradient>
+  <pattern id="gridC" width="40" height="40" patternUnits="userSpaceOnUse"><path d="M40 0H0V40" fill="none" stroke="#d1eee2" stroke-opacity=".045"/></pattern>
+  <filter id="shadowC" x="-30%" y="-30%" width="160%" height="180%"><feDropShadow dx="0" dy="14" stdDeviation="18" flood-color="#02090b" flood-opacity=".45"/></filter>
+  <style>
+    text{font-family:Inter,ui-sans-serif,system-ui,-apple-system,Segoe UI,sans-serif}
+    .flow{stroke-dasharray:5 11;animation:flowC 2.4s linear infinite}
+    .lift{animation:liftC 6s ease-in-out infinite}
+    @keyframes flowC{to{stroke-dashoffset:-64}}
+    @keyframes liftC{0%,100%{transform:translateY(0)}50%{transform:translateY(-5px)}}
+    @media(prefers-reduced-motion:reduce){.flow,.lift{animation:none!important}animate,animateMotion,animateTransform{display:none!important}}
+  </style>
+</defs>
+<rect width="1440" height="560" rx="32" fill="url(#bgC)"/>
+<rect width="1440" height="560" rx="32" fill="url(#gridC)"/>
+<ellipse cx="720" cy="310" rx="560" ry="260" fill="url(#haloC)"/>
+<text x="68" y="61" fill="#bed9ce" font-size="11" font-weight="750" letter-spacing="2.8">A WAY OF BUILDING</text>
+<text x="68" y="106" fill="#f2faf6" font-size="34" font-weight="720" letter-spacing="-1">Calm systems come from deliberate choices.</text>
+<text x="70" y="136" fill="#91aea4" font-size="14">A loop from understanding the work to learning from what happens next.</text>
+
+<!-- loop and moving signals -->
+<path d="M248 284C360 205 470 205 575 284M580 284C680 205 790 205 895 284M900 284C1005 205 1115 205 1220 284M1220 326C1108 406 1000 406 895 326M895 326C790 406 685 406 580 326M580 326C470 406 360 406 248 326" fill="none" stroke="url(#routeC)" stroke-opacity=".4" stroke-width="2"/>
+<path class="flow" d="M248 284C360 205 470 205 575 284M580 284C680 205 790 205 895 284M900 284C1005 205 1115 205 1220 284" fill="none" stroke="#e5fff0" stroke-opacity=".7" stroke-width="1.5"/>
+<circle r="4" fill="#d6ffb5"><animateMotion dur="3s" repeatCount="indefinite" path="M248 284C360 205 470 205 575 284"/></circle>
+<circle r="4" fill="#8fe8dd"><animateMotion dur="3s" begin="-1s" repeatCount="indefinite" path="M580 284C680 205 790 205 895 284"/></circle>
+<circle r="4" fill="#c9baff"><animateMotion dur="3s" begin="-2s" repeatCount="indefinite" path="M900 284C1005 205 1115 205 1220 284"/></circle>
+<path d="M1242 304c0 78-65 112-145 112H353c-79 0-145-34-145-112" fill="none" stroke="#98d9c3" stroke-opacity=".2" stroke-width="1.3" stroke-dasharray="3 10"/>
+
+<!-- stages -->
+<g filter="url(#shadowC)">
+  <g class="lift">
+    <rect x="84" y="218" width="244" height="150" rx="22" fill="#152d30" stroke="#a7f09b" stroke-opacity=".42"/>
+    <circle cx="120" cy="254" r="17" fill="#29463b"/><circle cx="120" cy="254" r="8" fill="none" stroke="#b4f3a7" stroke-width="1.5"/><path d="m126 260 8 8" stroke="#b4f3a7" stroke-width="2" stroke-linecap="round"/>
+    <text x="151" y="252" fill="#b8f2a8" font-size="10" font-weight="750" letter-spacing="1.2">01 · UNDERSTAND</text>
+    <text x="106" y="304" fill="#f0faf4" font-size="18" font-weight="680">Start with the work</text>
+    <text x="106" y="330" fill="#a9c0b6" font-size="12">Map the people, pain, and constraints.</text>
+    <text x="106" y="350" fill="#789990" font-size="10">Make the real problem legible.</text>
+  </g>
+  <g class="lift" style="animation-delay:-1.5s">
+    <rect x="404" y="218" width="244" height="150" rx="22" fill="#152d33" stroke="#70ded2" stroke-opacity=".42"/>
+    <circle cx="440" cy="254" r="17" fill="#27474b"/><path d="M433 254h14m-7-7v14m-5-11 10 8m0-8-10 8" stroke="#a0eee8" stroke-width="1.35" stroke-linecap="round"/>
+    <text x="471" y="252" fill="#8fe5dc" font-size="10" font-weight="750" letter-spacing="1.2">02 · DESIGN</text>
+    <text x="426" y="304" fill="#f0faf4" font-size="18" font-weight="680">Set clear boundaries</text>
+    <text x="426" y="330" fill="#a9c0b6" font-size="12">Define what the system may do.</text>
+    <text x="426" y="350" fill="#789990" font-size="10">Know when it should stop and ask.</text>
+  </g>
+  <g class="lift" style="animation-delay:-3s">
+    <rect x="724" y="218" width="244" height="150" rx="22" fill="#1d2936" stroke="#b6a5ff" stroke-opacity=".42"/>
+    <circle cx="760" cy="254" r="17" fill="#39364e"/><path d="M753 247h13v14h-13zm3 4h7m-7 4h7m-7 3h4" fill="none" stroke="#c8bcff" stroke-width="1.4" stroke-linejoin="round"/>
+    <text x="791" y="252" fill="#c4b8ff" font-size="10" font-weight="750" letter-spacing="1.2">03 · BUILD</text>
+    <text x="746" y="304" fill="#f0faf4" font-size="18" font-weight="680">Give operators control</text>
+    <text x="746" y="330" fill="#b2bdc7" font-size="12">Make review, override, and hand-off clear.</text>
+    <text x="746" y="350" fill="#898fa3" font-size="10">Automation stays accountable.</text>
+  </g>
+  <g class="lift" style="animation-delay:-4.5s">
+    <rect x="1044" y="218" width="244" height="150" rx="22" fill="#302a27" stroke="#ffc493" stroke-opacity=".42"/>
+    <circle cx="1080" cy="254" r="17" fill="#4c3c35"/><path d="M1072 261v-12m6 12v-19m6 19v-8m6 8v-14" fill="none" stroke="#ffd0a8" stroke-width="1.5" stroke-linecap="round"/>
+    <text x="1111" y="252" fill="#ffd0a8" font-size="10" font-weight="750" letter-spacing="1.2">04 · LEARN</text>
+    <text x="1066" y="304" fill="#f8f5f1" font-size="18" font-weight="680">Make outcomes visible</text>
+    <text x="1066" y="330" fill="#c8b9ac" font-size="12">Observe behavior, failures, and feedback.</text>
+    <text x="1066" y="350" fill="#9a8273" font-size="10">Use evidence to improve the next pass.</text>
+  </g>
+</g>
+
+<!-- three principles -->
+<g transform="translate(108 447)">
+ <rect width="352" height="57" rx="18" fill="#132a2e" stroke="#9ce79d" stroke-opacity=".26"/><circle cx="27" cy="28.5" r="7" fill="#9fe999"/><text x="48" y="25" fill="#eaf7ef" font-size="12" font-weight="700">Clarity</text><text x="48" y="42" fill="#89a99e" font-size="10">People can understand what happens.</text>
+</g>
+<g transform="translate(544 447)">
+ <rect width="352" height="57" rx="18" fill="#132a30" stroke="#82ded5" stroke-opacity=".26"/><circle cx="27" cy="28.5" r="7" fill="#82ded5"/><text x="48" y="25" fill="#eaf7ef" font-size="12" font-weight="700">Human control</text><text x="48" y="42" fill="#89a99e" font-size="10">People can review, pause, and take over.</text>
+</g>
+<g transform="translate(980 447)">
+ <rect width="352" height="57" rx="18" fill="#1d2933" stroke="#c0afff" stroke-opacity=".26"/><circle cx="27" cy="28.5" r="7" fill="#b7a7ff"/><text x="48" y="25" fill="#eaf7ef" font-size="12" font-weight="700">Visible behavior</text><text x="48" y="42" fill="#9ea9b5" font-size="10">Limits and outcomes stay easy to inspect.</text>
+</g>
+<text x="70" y="536" fill="#789990" font-size="10" letter-spacing="1.2">AKASH JADON · EVOLNEX DIGITAL</text>
+</svg>
