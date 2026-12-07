@@ -1,0 +1,82 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1440 620" role="img" aria-labelledby="title desc">
+<title id="title">Akash Jadon — expertise map</title>
+<desc id="desc">Four connected areas of work: distributed systems, applied AI, workflow automation, and product engineering. Animated signals converge on a central systems architecture node.</desc>
+<defs>
+  <linearGradient id="bgB" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#0d1d20"/><stop offset="1" stop-color="#17242f"/></linearGradient>
+  <linearGradient id="strokeB" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#a8f09d"/><stop offset=".55" stop-color="#68ded0"/><stop offset="1" stop-color="#b3a4ff"/></linearGradient>
+  <radialGradient id="coreB"><stop stop-color="#72dfc1" stop-opacity=".24"/><stop offset="1" stop-color="#72dfc1" stop-opacity="0"/></radialGradient>
+  <pattern id="dotsB" width="28" height="28" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r="1" fill="#d1efe0" fill-opacity=".13"/></pattern>
+  <filter id="shadowB" x="-30%" y="-30%" width="160%" height="180%"><feDropShadow dx="0" dy="14" stdDeviation="18" flood-color="#02090b" flood-opacity=".42"/></filter>
+  <style>
+    text{font-family:Inter,ui-sans-serif,system-ui,-apple-system,Segoe UI,sans-serif}
+    .flow{stroke-dasharray:5 12;animation:flowB 3s linear infinite}
+    .breath{animation:breathB 4s ease-in-out infinite}
+    @keyframes flowB{to{stroke-dashoffset:-68}}
+    @keyframes breathB{0%,100%{opacity:.35}50%{opacity:.9}}
+    @media(prefers-reduced-motion:reduce){.flow,.breath{animation:none!important}animate,animateMotion,animateTransform{display:none!important}}
+  </style>
+</defs>
+<rect width="1440" height="620" rx="32" fill="url(#bgB)"/>
+<rect width="1440" height="620" rx="32" fill="url(#dotsB)"/>
+<text x="68" y="64" fill="#c7e0d6" font-size="11" font-weight="750" letter-spacing="2.8">THE WORK, CONNECTED</text>
+<text x="68" y="108" fill="#f1faf5" font-size="34" font-weight="720" letter-spacing="-1">Four disciplines. One systems view.</text>
+<text x="70" y="138" fill="#91aea4" font-size="14">Moving between foundations, intelligence, automation, and the interface people use.</text>
+
+<!-- constellation routes -->
+<path d="M493 235C575 250 609 270 660 292" fill="none" stroke="#a5ef9e" stroke-opacity=".48" stroke-width="2"/>
+<path d="M947 235C866 250 830 270 779 292" fill="none" stroke="#67ded0" stroke-opacity=".48" stroke-width="2"/>
+<path d="M493 432C575 415 609 388 660 366" fill="none" stroke="#b7a7ff" stroke-opacity=".48" stroke-width="2"/>
+<path d="M947 432C866 415 830 388 779 366" fill="none" stroke="#ffc493" stroke-opacity=".48" stroke-width="2"/>
+<path class="flow" d="M493 235C575 250 609 270 660 292M947 235C866 250 830 270 779 292M493 432C575 415 609 388 660 366M947 432C866 415 830 388 779 366" fill="none" stroke="#e4fff0" stroke-opacity=".65" stroke-width="1.4"/>
+<circle r="4" fill="#d6ffb5"><animateMotion dur="4s" repeatCount="indefinite" path="M493 235C575 250 609 270 660 292"/></circle>
+<circle r="4" fill="#a1f2e6"><animateMotion dur="4.5s" begin="-2s" repeatCount="indefinite" path="M947 235C866 250 830 270 779 292"/></circle>
+<circle r="4" fill="#cabfff"><animateMotion dur="4.3s" begin="-1s" repeatCount="indefinite" path="M493 432C575 415 609 388 660 366"/></circle>
+<circle r="4" fill="#ffd0a6"><animateMotion dur="4.8s" begin="-3s" repeatCount="indefinite" path="M947 432C866 415 830 388 779 366"/></circle>
+
+<!-- four capability panels -->
+<g filter="url(#shadowB)">
+  <rect x="68" y="180" width="425" height="130" rx="22" fill="#142b2e" stroke="#a7ed9e" stroke-opacity=".34"/>
+  <circle cx="111" cy="224" r="21" fill="#24463b"/><path d="M101 224h20m-10-10v20m-7-15 14 10m0-10-14 10" stroke="#b7f6a4" stroke-width="1.35" stroke-linecap="round"/>
+  <text x="151" y="218" fill="#b9efaa" font-size="10" font-weight="750" letter-spacing="1.5">01 · FOUNDATIONS</text>
+  <text x="151" y="245" fill="#f0faf4" font-size="19" font-weight="680">Distributed systems</text>
+  <text x="151" y="270" fill="#a7beb5" font-size="12">APIs · state · queues · resilience</text>
+  <text x="151" y="290" fill="#789990" font-size="10">Design for failure, recovery, and clear ownership.</text>
+</g>
+<g filter="url(#shadowB)">
+  <rect x="947" y="180" width="425" height="130" rx="22" fill="#142b31" stroke="#72ded4" stroke-opacity=".34"/>
+  <circle cx="990" cy="224" r="21" fill="#234248"/><circle cx="990" cy="224" r="9" fill="none" stroke="#9beee4" stroke-width="1.4"/><path d="M990 208v8m0 16v8m-16-16h8m16 0h8m-27-11 6 6m11 11 6 6m0-23-6 6m-11 11-6 6" stroke="#9beee4" stroke-width="1.25" stroke-linecap="round"/>
+  <text x="1030" y="218" fill="#8ee4dc" font-size="10" font-weight="750" letter-spacing="1.5">02 · INTELLIGENCE</text>
+  <text x="1030" y="245" fill="#f0faf4" font-size="19" font-weight="680">Applied AI systems</text>
+  <text x="1030" y="270" fill="#a7beb5" font-size="12">Agent orchestration · approved knowledge</text>
+  <text x="1030" y="290" fill="#789990" font-size="10">Keep generated actions inside explicit boundaries.</text>
+</g>
+<g filter="url(#shadowB)">
+  <rect x="68" y="372" width="425" height="130" rx="22" fill="#1b2835" stroke="#b6a6ff" stroke-opacity=".34"/>
+  <circle cx="111" cy="416" r="21" fill="#39364f"/><path d="M102 407h9v9h-9zm12 10h8v8h-8zm-12 12h9v-9h-9zm14-20 4-4m-8 19 4 4" fill="none" stroke="#cabfff" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round"/>
+  <text x="151" y="410" fill="#c5b9ff" font-size="10" font-weight="750" letter-spacing="1.5">03 · OPERATIONS</text>
+  <text x="151" y="437" fill="#f0faf4" font-size="19" font-weight="680">Workflow automation</text>
+  <text x="151" y="462" fill="#a7beb5" font-size="12">Provider integrations · safe hand-offs</text>
+  <text x="151" y="482" fill="#789990" font-size="10">Automate repeatable work; keep exceptions visible.</text>
+</g>
+<g filter="url(#shadowB)">
+  <rect x="947" y="372" width="425" height="130" rx="22" fill="#2b2927" stroke="#ffc493" stroke-opacity=".34"/>
+  <circle cx="990" cy="416" r="21" fill="#4b3c36"/><rect x="979" y="408" width="22" height="16" rx="3" fill="none" stroke="#ffd0a6" stroke-width="1.4"/><path d="M983 413h14m-14 4h9m-14 13h22" stroke="#ffd0a6" stroke-width="1.3" stroke-linecap="round"/>
+  <text x="1030" y="410" fill="#ffcfaa" font-size="10" font-weight="750" letter-spacing="1.5">04 · EXPERIENCE</text>
+  <text x="1030" y="437" fill="#f0faf4" font-size="19" font-weight="680">Product engineering</text>
+  <text x="1030" y="462" fill="#c8b9aa" font-size="12">Operator tools · useful interfaces</text>
+  <text x="1030" y="482" fill="#9a8273" font-size="10">Make complex systems understandable to people.</text>
+</g>
+
+<!-- central systems lens -->
+<circle cx="720" cy="329" r="145" fill="url(#coreB)" class="breath"/>
+<circle cx="720" cy="329" r="94" fill="#12282d" stroke="url(#strokeB)" stroke-width="1.5"/>
+<circle cx="720" cy="329" r="79" fill="none" stroke="#d9f7e8" stroke-opacity=".18" stroke-dasharray="2 8"/>
+<circle cx="720" cy="329" r="62" fill="#18383a" stroke="#8bdcc5" stroke-opacity=".35"/>
+<text x="720" y="319" text-anchor="middle" fill="#99e9c4" font-size="9" font-weight="750" letter-spacing="1.8">THE CONNECTIVE TISSUE</text>
+<text x="720" y="345" text-anchor="middle" fill="#f2faf6" font-size="17" font-weight="720">Systems</text>
+<text x="720" y="366" text-anchor="middle" fill="#d7e9e1" font-size="17" font-weight="720">architecture</text>
+<circle cx="720" cy="235" r="5" fill="#d6ffb5" filter="url(#glowB)"><animate attributeName="r" values="4;7;4" dur="3s" repeatCount="indefinite"/></circle>
+<filter id="glowB" x="-200%" y="-200%" width="400%" height="400%"><feGaussianBlur stdDeviation="3" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+<text x="70" y="570" fill="#789990" font-size="10" font-weight="650" letter-spacing="1.3">THINK IN SYSTEMS · BUILD FOR OPERATORS · MAKE THE BOUNDARIES VISIBLE</text>
+<text x="1370" y="570" text-anchor="end" fill="#789990" font-size="10">AKASH JADON · EVOLNEX DIGITAL</text>
+</svg>
