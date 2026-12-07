@@ -2,18 +2,28 @@
 
 Vercel-ready omnichannel support control room. Customer messages stay in Telegram Business, WhatsApp Business, and Gmail; this app receives them through official APIs, creates a durable review queue, and sends a human operator's reply back through the same channel. It never pretends that a channel is connected before its credentials and provider webhook are configured.
 
-## About Akash
+## About the builder
 
-I'm Akash Jadon, a systems and AI architect at Evolnex Digital. I build distributed backends, AI-assisted workflows, and operator tools designed to keep people in control. Relay is one example of that approach: connect through official APIs, keep a durable encrypted review trail, and limit automation to owner-approved answers with clear human takeover.
+Meet [Akash Jadon](ABOUT.md), Systems &amp; AI Architect at Evolnex Digital. The illustrated profile brings together the systems work, applied AI, and careful automation behind Relay.
+
+<p align="center">
+  <a href="ABOUT.md"><img src="assets/about/akash-profile.svg" alt="Akash Jadon — systems and AI architect at Evolnex Digital." width="100%"></a>
+</p>
+<p align="center">
+  <a href="https://raw.githubusercontent.com/akashjadon04/evolnex-relay/codex/relay-license-about-visual/assets/about/akash-profile.svg">Animated profile</a> ·
+  <a href="https://raw.githubusercontent.com/akashjadon04/evolnex-relay/codex/relay-license-about-visual/assets/about/expertise-map.svg">Expertise map</a> ·
+  <a href="https://raw.githubusercontent.com/akashjadon04/evolnex-relay/codex/relay-license-about-visual/assets/about/building-principles.svg">Working principles</a> ·
+  <a href="ABOUT.md">Full About</a>
+</p>
 
 ## Relay, in motion
 
 <p align="center">
   <a href="https://raw.githubusercontent.com/akashjadon04/evolnex-relay/codex/relay-license-about-visual/docs/relay-architecture.svg">
-    <img src="docs/relay-architecture.svg" alt="Evolnex Relay architecture: official messaging channels flow into an encrypted review queue, then to an approved FAQ or human review before a reply returns to the original thread." width="100%">
+    <img src="docs/relay-architecture.svg" alt="Evolnex Relay workflow: official messaging channels flow through an encrypted review queue, then to an approved FAQ or human review before replying in the original thread." width="100%">
   </a>
 </p>
-<p align="center"><sub>The SVG includes flowing message paths, animated routing signals, and a reduced-motion fallback. GitHub displays embedded SVGs as a static preview; open the SVG directly to see its animation. The channel tiles illustrate supported integrations, not current connection status.</sub></p>
+<p align="center"><sub>The SVG contains moving signal paths and a reduced-motion fallback. GitHub's embedded SVG preview is static; open the source directly for animation. Channel tiles describe supported integrations, not current connection status.</sub></p>
 
 ## What works in the code
 
