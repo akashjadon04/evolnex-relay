@@ -2,6 +2,19 @@
 
 Vercel-ready omnichannel support control room. Customer messages stay in Telegram Business, WhatsApp Business, and Gmail; this app receives them through official APIs, creates a durable review queue, and sends a human operator's reply back through the same channel. It never pretends that a channel is connected before its credentials and provider webhook are configured.
 
+## About Akash
+
+I'm Akash Jadon, a systems and AI architect at Evolnex Digital. I build distributed backends, AI-assisted workflows, and operator tools designed to keep people in control. Relay is one example of that approach: connect through official APIs, keep a durable encrypted review trail, and limit automation to owner-approved answers with clear human takeover.
+
+## Relay, in motion
+
+<p align="center">
+  <a href="https://raw.githubusercontent.com/akashjadon04/evolnex-relay/codex/relay-license-about-visual/docs/relay-architecture.svg">
+    <img src="docs/relay-architecture.svg" alt="Evolnex Relay architecture: official messaging channels flow into an encrypted review queue, then to an approved FAQ or human review before a reply returns to the original thread." width="100%">
+  </a>
+</p>
+<p align="center"><sub>The SVG includes flowing message paths, animated routing signals, and a reduced-motion fallback. GitHub displays embedded SVGs as a static preview; open the SVG directly to see its animation. The channel tiles illustrate supported integrations, not current connection status.</sub></p>
+
 ## What works in the code
 
 - Telegram webhook with secret-token verification, duplicate protection, and Business-connection tracking. This deployment is Business-only: ordinary messages sent directly to the bot are ignored. Once the account owner grants selected-chat access, replies return to the original chat using `business_connection_id`.
@@ -56,3 +69,7 @@ Requires Node 22+. `npm test` runs offline tests. `npm run dev` starts at `http:
 ## Meeting-ready honest explanation
 
 "Relay is our own live Telegram Business support product, not a mock dashboard. Selected private-chat messages reach our cloud workspace, owner alerts and human replies work in the original Telegram chat, and the approved-FAQ automation passes our test suite. We are still verifying a customer-origin automatic FAQ reply live, and we won't claim WhatsApp, Gmail or any client's order system is connected to this product. For your business, we would build a separate, tailored proof only after you confirm the scope."
+
+## License
+
+Licensed under the [MIT License](LICENSE).

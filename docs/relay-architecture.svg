@@ -1,0 +1,166 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1440 720" role="img" aria-labelledby="title desc">
+  <title id="title">Evolnex Relay — controlled support workflow</title>
+  <desc id="desc">An animated architecture illustration showing Telegram Business, WhatsApp Cloud, and Gmail flowing through an encrypted Relay review queue, then to owner-approved FAQ selection or human review, with replies returning to the original channel. Channel tiles are illustrative and do not indicate live connections.</desc>
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#08171a"/><stop offset=".56" stop-color="#10252a"/><stop offset="1" stop-color="#0b191d"/>
+    </linearGradient>
+    <linearGradient id="mint" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#d8ffad"/><stop offset="1" stop-color="#6fe2c0"/>
+    </linearGradient>
+    <linearGradient id="blue" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#63d9d1"/><stop offset="1" stop-color="#9c9bff"/>
+    </linearGradient>
+    <radialGradient id="halo">
+      <stop offset="0" stop-color="#6fe2c0" stop-opacity=".2"/><stop offset="1" stop-color="#6fe2c0" stop-opacity="0"/>
+    </radialGradient>
+    <pattern id="grid" width="36" height="36" patternUnits="userSpaceOnUse">
+      <path d="M36 0H0V36" fill="none" stroke="#b8e5d5" stroke-opacity=".055" stroke-width="1"/>
+      <circle cx="1" cy="1" r="1" fill="#b8e5d5" fill-opacity=".16"/>
+    </pattern>
+    <filter id="shadow" x="-30%" y="-30%" width="160%" height="180%">
+      <feDropShadow dx="0" dy="18" stdDeviation="20" flood-color="#02090b" flood-opacity=".42"/>
+    </filter>
+    <filter id="glow" x="-200%" y="-200%" width="400%" height="400%">
+      <feGaussianBlur stdDeviation="7" result="blur"/><feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+    <style>
+      text{font-family:Inter,ui-sans-serif,system-ui,-apple-system,Segoe UI,sans-serif}
+      .muted{fill:#9bb5af}.soft{fill:#c8dbd5}.bright{fill:#f1faf6}
+      .card{fill:#10262a;stroke:#a7d7c4;stroke-opacity:.18}
+      .motion{animation:float 5.5s ease-in-out infinite}
+      .pulse{animation:pulse 3.4s ease-in-out infinite}
+      .dash{stroke-dasharray:7 12;animation:dash 2.4s linear infinite}
+      @keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}
+      @keyframes pulse{0%,100%{opacity:.42}50%{opacity:.95}}
+      @keyframes dash{to{stroke-dashoffset:-38}}
+      @media(prefers-reduced-motion:reduce){.motion,.pulse,.dash{animation:none!important}}
+    </style>
+  </defs>
+
+  <rect width="1440" height="720" rx="34" fill="url(#bg)"/>
+  <rect width="1440" height="720" rx="34" fill="url(#grid)"/>
+  <ellipse cx="900" cy="380" rx="570" ry="340" fill="url(#halo)"/>
+  <path d="M0 90H1440" stroke="#b9ded0" stroke-opacity=".12"/>
+  <text x="72" y="54" class="bright" font-size="15" font-weight="750" letter-spacing="3.2">EVOLNEX <tspan fill="#70dfbd">/</tspan> RELAY</text>
+  <text x="72" y="112" class="bright" font-size="41" font-weight="700" letter-spacing="-1.4">Messages in. Control stays human.</text>
+  <text x="74" y="145" class="muted" font-size="14" letter-spacing=".5">A considered route from customer channels to a safe, reviewable reply.</text>
+  <g transform="translate(1080 42)">
+    <rect width="287" height="34" rx="17" fill="#152f31" stroke="#8ddbbd" stroke-opacity=".25"/>
+    <circle cx="18" cy="17" r="4" fill="#a7f08c"/>
+    <text x="32" y="21" fill="#b9d6cd" font-size="10" font-weight="700" letter-spacing="1.35">ILLUSTRATIVE WORKFLOW · NOT STATUS</text>
+  </g>
+
+  <!-- flowing routes behind the stations -->
+  <path d="M312 304C350 304 356 304 394 304" fill="none" stroke="#6de0bd" stroke-opacity=".4" stroke-width="2"/>
+  <path d="M312 394C352 394 353 352 394 352" fill="none" stroke="#79d7d5" stroke-opacity=".36" stroke-width="2"/>
+  <path d="M312 484C352 484 353 398 394 398" fill="none" stroke="#a19dff" stroke-opacity=".35" stroke-width="2"/>
+  <path d="M690 354C715 354 720 354 744 354" fill="none" stroke="url(#blue)" stroke-opacity=".66" stroke-width="2.5"/>
+  <path d="M1022 335C1066 335 1074 287 1118 287" fill="none" stroke="#a7ed9d" stroke-opacity=".52" stroke-width="2"/>
+  <path d="M1022 382C1067 382 1075 447 1118 447" fill="none" stroke="#f6bd83" stroke-opacity=".52" stroke-width="2"/>
+  <path d="M1319 326C1375 351 1370 490 1319 523" fill="none" stroke="#72d8c1" stroke-opacity=".44" stroke-width="2"/>
+  <path d="M1319 488C1375 488 1376 490 1319 523" fill="none" stroke="#72d8c1" stroke-opacity=".44" stroke-width="2"/>
+  <path class="dash" d="M312 304C350 304 356 304 394 304M312 394C352 394 353 352 394 352M312 484C352 484 353 398 394 398M690 354C715 354 720 354 744 354M1022 335C1066 335 1074 287 1118 287M1022 382C1067 382 1075 447 1118 447" fill="none" stroke="#d0fff0" stroke-opacity=".55" stroke-width="1.4"/>
+  <circle r="4" fill="#caffab" filter="url(#glow)">
+    <animateMotion dur="2.7s" repeatCount="indefinite" path="M312 304C350 304 356 304 394 304"/>
+  </circle>
+  <circle r="3.5" fill="#83e7e2" filter="url(#glow)">
+    <animateMotion dur="3.4s" begin=".6s" repeatCount="indefinite" path="M312 394C352 394 353 352 394 352"/>
+  </circle>
+  <circle r="3.5" fill="#bcb7ff" filter="url(#glow)">
+    <animateMotion dur="3.8s" begin="1s" repeatCount="indefinite" path="M312 484C352 484 353 398 394 398"/>
+  </circle>
+  <circle r="4" fill="#caffab" filter="url(#glow)">
+    <animateMotion dur="2.1s" begin=".4s" repeatCount="indefinite" path="M690 354C715 354 720 354 744 354"/>
+  </circle>
+  <circle r="3.5" fill="#caffab" filter="url(#glow)">
+    <animateMotion dur="2.4s" begin=".2s" repeatCount="indefinite" path="M1022 335C1066 335 1074 287 1118 287"/>
+  </circle>
+  <circle r="3.5" fill="#ffc691" filter="url(#glow)">
+    <animateMotion dur="2.8s" begin=".9s" repeatCount="indefinite" path="M1022 382C1067 382 1075 447 1118 447"/>
+  </circle>
+
+  <!-- source channels -->
+  <g filter="url(#shadow)">
+    <rect x="64" y="205" width="248" height="344" rx="24" class="card"/>
+    <text x="88" y="242" class="muted" font-size="10" font-weight="750" letter-spacing="2">01 · CHANNELS</text>
+    <text x="88" y="269" class="bright" font-size="17" font-weight="650">One calm inbox</text>
+    <g transform="translate(86 289)">
+      <rect width="204" height="62" rx="15" fill="#173137" stroke="#84d8bc" stroke-opacity=".17"/>
+      <circle cx="29" cy="31" r="17" fill="#173d3c"/>
+      <path d="M22 25h14v10H27l-5 4z" fill="none" stroke="#91e8c2" stroke-width="1.6" stroke-linejoin="round"/>
+      <text x="56" y="28" class="bright" font-size="12" font-weight="650">Telegram Business</text>
+      <text x="56" y="44" class="muted" font-size="9" letter-spacing=".4">CONSENTED CHAT ACCESS</text>
+    </g>
+    <g transform="translate(86 363)">
+      <rect width="204" height="62" rx="15" fill="#173137" stroke="#84d8bc" stroke-opacity=".17"/>
+      <circle cx="29" cy="31" r="17" fill="#263638"/>
+      <path d="M20 31a9 9 0 0 1 15-6l2-2v7h-7l2-2a6 6 0 0 0-10 5m15 0a9 9 0 0 1-15 6l-2 2v-7h7l-2 2a6 6 0 0 0 10-5" fill="none" stroke="#86d9a7" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
+      <text x="56" y="28" class="bright" font-size="12" font-weight="650">WhatsApp Cloud</text>
+      <text x="56" y="44" class="muted" font-size="9" letter-spacing=".4">SIGNED WEBHOOKS</text>
+    </g>
+    <g transform="translate(86 437)">
+      <rect width="204" height="62" rx="15" fill="#173137" stroke="#84d8bc" stroke-opacity=".17"/>
+      <circle cx="29" cy="31" r="17" fill="#333149"/>
+      <path d="M20 25h18v13H20zM20 26l9 7 9-7" fill="none" stroke="#c0b7ff" stroke-width="1.5" stroke-linejoin="round"/>
+      <text x="56" y="28" class="bright" font-size="12" font-weight="650">Gmail</text>
+      <text x="56" y="44" class="muted" font-size="9" letter-spacing=".4">HUMAN REVIEW</text>
+    </g>
+    <text x="88" y="527" fill="#7b9b94" font-size="9" letter-spacing=".5">Connect only after provider setup.</text>
+  </g>
+
+  <!-- encrypted queue -->
+  <g class="motion" filter="url(#shadow)">
+    <rect x="394" y="239" width="296" height="230" rx="25" class="card"/>
+    <rect x="394" y="239" width="296" height="230" rx="25" fill="url(#halo)" opacity=".45"/>
+    <text x="422" y="279" class="muted" font-size="10" font-weight="750" letter-spacing="2">02 · DURABLE INTAKE</text>
+    <circle class="pulse" cx="542" cy="337" r="48" fill="#2be0ae" opacity=".12"/>
+    <circle cx="542" cy="337" r="35" fill="#173d39" stroke="url(#mint)" stroke-width="1.5"/>
+    <path d="M531 337v-7a11 11 0 0 1 22 0v7m-25 0h28v22h-28z" fill="none" stroke="#d8ffad" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+    <circle cx="542" cy="347" r="2" fill="#d8ffad"/>
+    <text x="542" y="402" text-anchor="middle" class="bright" font-size="17" font-weight="650">Encrypted review queue</text>
+    <text x="542" y="426" text-anchor="middle" class="muted" font-size="11">Record-level encryption · 30-day expiry</text>
+    <text x="542" y="448" text-anchor="middle" fill="#77d8b9" font-size="9" font-weight="700" letter-spacing="1.35">DUPLICATE-SAFE · AUDITABLE</text>
+  </g>
+
+  <!-- decision gate -->
+  <g filter="url(#shadow)">
+    <rect x="744" y="219" width="278" height="300" rx="25" class="card"/>
+    <text x="772" y="258" class="muted" font-size="10" font-weight="750" letter-spacing="2">03 · DECISION GATE</text>
+    <text x="772" y="286" class="bright" font-size="17" font-weight="650">The right kind of help</text>
+    <rect x="772" y="307" width="220" height="66" rx="16" fill="#172f31" stroke="#91e9a4" stroke-opacity=".3"/>
+    <circle cx="798" cy="340" r="12" fill="#21483a"/>
+    <path d="m793 340 4 4 7-9" fill="none" stroke="#a7f08c" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+    <text x="820" y="335" class="bright" font-size="11" font-weight="650">Owner-approved FAQ</text>
+    <text x="820" y="352" fill="#a2c0a8" font-size="9">Exact, approved source only</text>
+    <rect x="772" y="393" width="220" height="66" rx="16" fill="#302b2a" stroke="#f2be88" stroke-opacity=".35"/>
+    <circle cx="798" cy="426" r="12" fill="#514138"/>
+    <path d="M798 420v8m0 4v.1" stroke="#ffc691" stroke-width="2" stroke-linecap="round"/>
+    <text x="820" y="421" class="bright" font-size="11" font-weight="650">Human review</text>
+    <text x="820" y="438" fill="#d2b8a4" font-size="9">Sensitive, unclear, or asks for a person</text>
+    <text x="772" y="490" fill="#83b9aa" font-size="9" letter-spacing=".7">TAKEOVER ALWAYS STOPS AUTOMATION</text>
+  </g>
+
+  <!-- send back to origin -->
+  <g filter="url(#shadow)">
+    <rect x="1118" y="239" width="248" height="310" rx="25" class="card"/>
+    <text x="1145" y="279" class="muted" font-size="10" font-weight="750" letter-spacing="2">04 · SAME CHANNEL</text>
+    <text x="1145" y="307" class="bright" font-size="17" font-weight="650">A clear next step</text>
+    <g transform="translate(1144 330)">
+      <rect width="196" height="68" rx="16" fill="#173d39" stroke="#8ce6bf" stroke-opacity=".3"/>
+      <path d="M20 34h18m-7-7 7 7-7 7" fill="none" stroke="#a7f08c" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+      <text x="51" y="30" class="bright" font-size="11" font-weight="650">Human or approved reply</text>
+      <text x="51" y="48" fill="#a6cabe" font-size="9">No invented business facts</text>
+    </g>
+    <g transform="translate(1144 414)">
+      <rect width="196" height="68" rx="16" fill="#172d32" stroke="#82d8cd" stroke-opacity=".26"/>
+      <path d="M20 34h18m-7-7 7 7-7 7" fill="none" stroke="#83e7e2" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+      <text x="51" y="30" class="bright" font-size="11" font-weight="650">Reply in original thread</text>
+      <text x="51" y="48" class="muted" font-size="9">Channel rules still apply</text>
+    </g>
+    <text x="1145" y="521" fill="#7da9a0" font-size="9" letter-spacing=".5">Operator remains in control.</text>
+  </g>
+
+  <text x="72" y="665" fill="#6f8f89" font-size="10" letter-spacing="1">E V O L N E X   D I G I T A L</text>
+  <text x="1368" y="665" text-anchor="end" fill="#6f8f89" font-size="10" letter-spacing="1">HUMAN-CENTERED AUTOMATION</text>
+</svg>
