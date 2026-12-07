@@ -1,0 +1,86 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1440 600" role="img" aria-labelledby="title desc">
+<title id="title">Akash Jadon — systems and AI architect</title>
+<desc id="desc">A custom animated profile illustration for Akash Jadon at Evolnex Digital. A central AJ monogram sits within layered orbit lines, representing architecture, distributed systems, applied AI, and workflow automation.</desc>
+<defs>
+  <linearGradient id="bgA" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#08171a"/><stop offset=".55" stop-color="#10282b"/><stop offset="1" stop-color="#101a28"/></linearGradient>
+  <radialGradient id="glowA"><stop stop-color="#77e2bd" stop-opacity=".26"/><stop offset="1" stop-color="#77e2bd" stop-opacity="0"/></radialGradient>
+  <linearGradient id="lineA" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#a5ef9e"/><stop offset=".5" stop-color="#61d9cb"/><stop offset="1" stop-color="#b6a6ff"/></linearGradient>
+  <linearGradient id="panelA" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#18383a"/><stop offset="1" stop-color="#13252d"/></linearGradient>
+  <pattern id="gridA" width="34" height="34" patternUnits="userSpaceOnUse"><path d="M34 0H0V34" fill="none" stroke="#c9eee1" stroke-opacity=".05"/><circle cx="1" cy="1" r="1" fill="#c9eee1" fill-opacity=".15"/></pattern>
+  <filter id="shadowA" x="-30%" y="-30%" width="160%" height="180%"><feDropShadow dx="0" dy="18" stdDeviation="22" flood-color="#02090b" flood-opacity=".42"/></filter>
+  <filter id="glowSoftA" x="-200%" y="-200%" width="400%" height="400%"><feGaussianBlur stdDeviation="8" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+  <style>
+    text{font-family:Inter,ui-sans-serif,system-ui,-apple-system,Segoe UI,sans-serif}
+    .motion{animation:driftA 7s ease-in-out infinite}
+    .slow{animation:breatheA 5s ease-in-out infinite}
+    .dash{stroke-dasharray:4 12;animation:routeA 9s linear infinite}
+    @keyframes driftA{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}
+    @keyframes breatheA{0%,100%{opacity:.42;transform:scale(.97)}50%{opacity:.9;transform:scale(1.04)}}
+    @keyframes routeA{to{stroke-dashoffset:-160}}
+    @media(prefers-reduced-motion:reduce){.motion,.slow,.dash{animation:none!important}animate,animateMotion,animateTransform{display:none!important}}
+  </style>
+</defs>
+<rect width="1440" height="600" rx="36" fill="url(#bgA)"/>
+<rect width="1440" height="600" rx="36" fill="url(#gridA)"/>
+<ellipse cx="1110" cy="285" rx="430" ry="360" fill="url(#glowA)"/>
+<path d="M0 105H1440" stroke="#d0eee2" stroke-opacity=".12"/>
+<text x="74" y="66" fill="#effaf5" font-size="14" font-weight="750" letter-spacing="3">EVOLNEX <tspan fill="#7ce1bd">/</tspan> PEOPLE BEHIND THE SYSTEMS</text>
+<circle cx="78" cy="158" r="5" fill="#a7f08c"/>
+<text x="98" y="163" fill="#b9d8cf" font-size="12" font-weight="700" letter-spacing="2">SYSTEMS &amp; AI ARCHITECT · EVOLNEX DIGITAL</text>
+<text x="74" y="246" fill="#f3faf6" font-size="68" font-weight="750" letter-spacing="-3.2">Hi, I'm Akash.</text>
+<text x="78" y="295" fill="#d3e4dd" font-size="21" font-weight="450">I design dependable systems that move real work forward.</text>
+<text x="78" y="330" fill="#9ab8ae" font-size="15">Distributed backends, AI-assisted products, and automation</text>
+<text x="78" y="354" fill="#9ab8ae" font-size="15">with people still in control.</text>
+<g transform="translate(76 402)">
+  <rect width="187" height="42" rx="21" fill="#183c39" stroke="#8ddfc0" stroke-opacity=".42"/>
+  <circle cx="22" cy="21" r="4" fill="#adf399"/>
+  <text x="38" y="25" fill="#e5f6ec" font-size="11" font-weight="650" letter-spacing=".4">SYSTEMS THINKING</text>
+</g>
+<g transform="translate(275 402)">
+  <rect width="169" height="42" rx="21" fill="#1c343d" stroke="#87d7d0" stroke-opacity=".36"/>
+  <circle cx="22" cy="21" r="4" fill="#79dfd4"/>
+  <text x="38" y="25" fill="#e5f6ec" font-size="11" font-weight="650" letter-spacing=".4">APPLIED AI</text>
+</g>
+<g transform="translate(456 402)">
+  <rect width="208" height="42" rx="21" fill="#292d42" stroke="#b9a7ff" stroke-opacity=".36"/>
+  <circle cx="22" cy="21" r="4" fill="#b9a7ff"/>
+  <text x="38" y="25" fill="#e5f6ec" font-size="11" font-weight="650" letter-spacing=".4">WORKFLOW AUTOMATION</text>
+</g>
+<text x="78" y="514" fill="#789890" font-size="11" font-weight="650" letter-spacing="1.5">CLEAR ARCHITECTURE · CAREFUL BOUNDARIES · USEFUL OUTCOMES</text>
+
+<!-- layered orbit field: a geometric identity mark, not a stock portrait -->
+<g transform="translate(1044 311)">
+  <circle r="244" fill="url(#glowA)" class="slow"/>
+  <ellipse rx="215" ry="92" fill="none" stroke="#75ddc2" stroke-opacity=".3" stroke-width="1.3" transform="rotate(-28)"/>
+  <ellipse rx="215" ry="92" fill="none" stroke="#b1a6ff" stroke-opacity=".24" stroke-width="1.2" transform="rotate(38)"/>
+  <ellipse rx="188" ry="154" fill="none" stroke="#c3f0de" stroke-opacity=".14" stroke-width="1" transform="rotate(76)"/>
+  <circle r="152" fill="none" stroke="#d9f3e7" stroke-opacity=".12" stroke-dasharray="2 10"/>
+  <path d="M-225 0C-130-110 124-110 225 0" fill="none" stroke="url(#lineA)" stroke-opacity=".5" stroke-width="1.5" class="dash"/>
+  <path d="M-190 95C-65-25 104-28 196 70" fill="none" stroke="#b1a6ff" stroke-opacity=".28" stroke-width="1"/>
+  <g filter="url(#shadowA)">
+    <circle r="83" fill="#10282b" stroke="url(#lineA)" stroke-width="2"/>
+    <circle r="72" fill="none" stroke="#dbf8e9" stroke-opacity=".14" stroke-width="1"/>
+    <text y="-4" text-anchor="middle" fill="#effaf5" font-size="46" font-weight="760" letter-spacing="-2">AJ</text>
+    <text y="24" text-anchor="middle" fill="#94b7aa" font-size="9" font-weight="700" letter-spacing="2">AKASH JADON</text>
+  </g>
+  <g class="motion">
+    <circle cx="179" cy="-65" r="15" fill="#153a38" stroke="#9cf0aa" stroke-width="1.2"/>
+    <path d="m173-65 4 4 8-9" fill="none" stroke="#b2f4a6" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+  <g class="motion" style="animation-delay:-2.1s">
+    <circle cx="-130" cy="-151" r="12" fill="#1a3741" stroke="#79e0da" stroke-width="1.2"/>
+    <path d="M-134-151h8m-4-4v8" stroke="#a7eeea" stroke-width="1.5" stroke-linecap="round"/>
+  </g>
+  <g class="motion" style="animation-delay:-3.7s">
+    <circle cx="-165" cy="112" r="10" fill="#292a42" stroke="#b6a6ff" stroke-width="1.2"/>
+    <circle cx="-165" cy="112" r="2.5" fill="#d4caff"/>
+  </g>
+  <circle r="4" fill="#d6ffb5" filter="url(#glowSoftA)"><animateMotion dur="8s" repeatCount="indefinite" path="M-205 80 C-85 -144 96 -122 210 -5 C117 115 -89 132 -205 80"/></circle>
+  <circle r="3" fill="#8ce8e1" filter="url(#glowSoftA)"><animateMotion dur="10s" begin="-4s" repeatCount="indefinite" path="M-195 -68 C-75 115 92 112 198 5 C111 -108 -90 -120 -195 -68"/></circle>
+</g>
+<g transform="translate(833 529)">
+  <rect width="423" height="37" rx="18.5" fill="#0b1d21" stroke="#a8ddc8" stroke-opacity=".2"/>
+  <circle cx="20" cy="18.5" r="3.5" fill="#a7f08c"/>
+  <text x="34" y="22" fill="#aac6bc" font-size="10" font-weight="650" letter-spacing="1.1">BUILD WITH CLARITY. AUTOMATE WITH CARE.</text>
+</g>
+</svg>
