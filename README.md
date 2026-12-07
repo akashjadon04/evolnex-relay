@@ -4,16 +4,33 @@ Vercel-ready omnichannel support control room. Customer messages stay in Telegra
 
 ## About Akash
 
-I'm Akash Jadon, a systems and AI architect at Evolnex Digital. I build distributed backends, AI-assisted workflows, and operator tools designed to keep people in control. Relay is one example of that approach: connect through official APIs, keep a durable encrypted review trail, and limit automation to owner-approved answers with clear human takeover.
+I'm Akash Jadon, a software engineer with a commerce background. I build AI agents, workflow automation, MCP integrations and web products, working hands-on across implementation, APIs, testing and delivery. I was an employee and individual contributor at Evolnex Technologies from April 2024 to November 2026. I care about systems that explain their boundaries and leave consequential decisions with people.
+
+<p align="center">
+  <a href="https://raw.githubusercontent.com/akashjadon04/evolnex-relay/main/docs/akash-engineering-map.svg">
+    <img src="docs/akash-engineering-map.svg" alt="Akash's engineering map: commerce and product context connect to software engineering, AI and MCP integrations, workflow automation, and human control." width="100%">
+  </a>
+</p>
+<p align="center"><sub>Four threads in my work: understand the real need, connect the tools, make the system dependable, and keep people in control.</sub></p>
 
 ## Relay, in motion
 
 <p align="center">
-  <a href="https://raw.githubusercontent.com/akashjadon04/evolnex-relay/codex/relay-license-about-visual/docs/relay-architecture.svg">
-    <img src="docs/relay-architecture.svg" alt="Evolnex Relay architecture: official messaging channels flow into an encrypted review queue, then to an approved FAQ or human review before a reply returns to the original thread." width="100%">
+  <a href="https://raw.githubusercontent.com/akashjadon04/evolnex-relay/main/docs/relay-architecture.svg">
+    <img src="docs/relay-architecture.svg" alt="Evolnex Relay architecture illustration: Telegram Business, WhatsApp Cloud and Gmail routes lead to an encrypted review queue, then an approved FAQ or human review, and a response returns to the original channel." width="100%">
   </a>
 </p>
-<p align="center"><sub>The SVG includes flowing message paths, animated routing signals, and a reduced-motion fallback. GitHub displays embedded SVGs as a static preview; open the SVG directly to see its animation. The channel tiles illustrate supported integrations, not current connection status.</sub></p>
+
+<div align="center">
+  <a href="https://raw.githubusercontent.com/akashjadon04/evolnex-relay/main/docs/relay-journey.svg">
+    <img src="docs/relay-journey.svg" alt="Five-step Relay journey from an incoming message through provider verification and a durable queue to a controlled decision and reply." width="49%">
+  </a>
+  <a href="https://raw.githubusercontent.com/akashjadon04/evolnex-relay/main/docs/relay-human-gate.svg">
+    <img src="docs/relay-human-gate.svg" alt="Relay decision map: an exact owner-approved FAQ can follow the configured channel mode; uncertain or sensitive cases go to a human operator." width="49%">
+  </a>
+</div>
+
+<p align="center"><sub>These animated SVGs are illustrations, not live service telemetry. GitHub may show embedded SVG previews without motion; open a graphic directly to view its animation. Each motion loop stops for visitors who prefer reduced motion.</sub></p>
 
 ## What works in the code
 

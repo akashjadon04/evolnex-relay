@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 460" role="img" aria-labelledby="title desc">
+  <title id="title">Relay's message journey</title>
+  <desc id="desc">A vertical route from an incoming channel through provider verification and encrypted durable intake to a controlled response. The motion is illustrative, not a live service status.</desc>
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#08171a"/><stop offset="1" stop-color="#142a2d"/></linearGradient>
+    <linearGradient id="route" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#ffc691"/><stop offset=".5" stop-color="#70dfbd"/><stop offset="1" stop-color="#a19dff"/></linearGradient>
+    <pattern id="grid" width="30" height="30" patternUnits="userSpaceOnUse"><path d="M30 0H0V30" fill="none" stroke="#b8e5d5" stroke-opacity=".05"/></pattern>
+    <style>
+      text{font-family:Inter,ui-sans-serif,system-ui,-apple-system,Segoe UI,sans-serif}
+      .k{fill:#9bb5af;font-size:10px;font-weight:750;letter-spacing:1.7px}
+      .h{fill:#f1faf6;font-size:18px;font-weight:680}
+      .p{fill:#b8ccc5;font-size:12px}
+      .panel{fill:#10262a;stroke:#a7d7c4;stroke-opacity:.22}
+      .line{fill:none;stroke:url(#route);stroke-width:2.4;stroke-dasharray:6 10;stroke-linecap:round;animation:flow 3s linear infinite}
+      .node{fill:#122c2d;stroke:#8de2c3;stroke-width:1.4}
+      .ping{transform-box:fill-box;transform-origin:center;animation:ping 2.8s ease-in-out infinite}
+      @keyframes flow{to{stroke-dashoffset:-64}}
+      @keyframes ping{0%,100%{opacity:.5;transform:scale(.85)}50%{opacity:1;transform:scale(1.15)}}
+      @media(prefers-reduced-motion:reduce){.line,.ping{animation:none!important}}
+    </style>
+  </defs>
+  <rect width="720" height="460" rx="26" fill="url(#bg)"/><rect width="720" height="460" rx="26" fill="url(#grid)"/>
+  <text x="36" y="42" class="k">THE RELAY PATH / 02</text><text x="36" y="74" class="h" font-size="23">From message to accountable reply</text>
+  <path class="line" d="M360 115V380"/>
+  <circle class="ping" cx="360" cy="144" r="6" fill="#d8ffad"/><circle class="ping" cx="360" cy="263" r="6" fill="#78ded0" style="animation-delay:-1s"/><circle class="ping" cx="360" cy="380" r="6" fill="#c0b7ff" style="animation-delay:-1.8s"/>
+  <g><rect class="panel" x="40" y="104" width="278" height="82" rx="16"/><text x="60" y="128" class="k">01 / SOURCE</text><text x="60" y="153" class="h">A channel message</text><text x="60" y="173" class="p">Provider connection and access matter.</text></g>
+  <g><rect class="panel" x="402" y="104" width="278" height="82" rx="16"/><text x="422" y="128" class="k">02 / VERIFY</text><text x="422" y="153" class="h">Check the sender</text><text x="422" y="173" class="p">Signatures, secrets and duplicates.</text></g>
+  <g><rect class="panel" x="40" y="222" width="278" height="82" rx="16"/><text x="60" y="246" class="k">03 / INTAKE</text><text x="60" y="271" class="h">Queue for review</text><text x="60" y="291" class="p">Store the event with clear expiry.</text></g>
+  <g><rect class="panel" x="402" y="222" width="278" height="82" rx="16"/><text x="422" y="246" class="k">04 / DECIDE</text><text x="422" y="271" class="h">FAQ or a person</text><text x="422" y="291" class="p">Exact match, or hand over.</text></g>
+  <g><rect class="panel" x="145" y="340" width="430" height="78" rx="18" stroke="#9f9bff" stroke-opacity=".45"/><circle class="node" cx="178" cy="379" r="9"/><text x="202" y="373" class="k">05 / RESPOND</text><text x="202" y="399" class="h">Return to the original thread</text><text x="548" y="398" text-anchor="end" class="p">Illustrative path · not live status</text></g>
+</svg>
