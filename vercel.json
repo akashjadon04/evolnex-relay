@@ -1,12 +1,36 @@
 {
   "version": 2,
-  "functions": { "api/index.mjs": { "maxDuration": 30, "includeFiles": "private/workspace.html" } },
+  "functions": {
+    "api/index.mjs": {
+      "maxDuration": 30,
+      "includeFiles": "private/workspace.html"
+    },
+    "api/webhooks/whatsapp.mjs": {
+      "maxDuration": 30
+    }
+  },
   "rewrites": [
-    { "source": "/workspace", "destination": "/api/index.mjs?route=private/workspace" },
-    { "source": "/index.html", "destination": "/" },
-    { "source": "/api/:path*", "destination": "/api/index.mjs?route=:path*" }
+    {
+      "source": "/api/webhooks/whatsapp",
+      "destination": "/api/webhooks/whatsapp.mjs"
+    },
+    {
+      "source": "/workspace",
+      "destination": "/api/index.mjs?route=private/workspace"
+    },
+    {
+      "source": "/index.html",
+      "destination": "/"
+    },
+    {
+      "source": "/api/:path*",
+      "destination": "/api/index.mjs?route=:path*"
+    }
   ],
   "crons": [
-    { "path": "/api/cron/gmail", "schedule": "0 8 * * *" }
+    {
+      "path": "/api/cron/gmail",
+      "schedule": "0 8 * * *"
+    }
   ]
 }
