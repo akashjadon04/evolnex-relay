@@ -1,9 +1,8 @@
-import { createHmac, timingSafeEqual } from 'node:crypto';
 import { readFile } from 'node:fs/promises';
 import { assertSameOrigin, decrypt, getCookie, makeSession, passwordMatches, randomId, safeEqual, validSession } from '../lib/security.mjs';
 import { command, getJson } from '../lib/store.mjs';
 import { channels, connectTelegram, connectWhatsapp, disableChannel, fetchGmailInbox,
-  findWhatsApp, finishGmailOAuth, getChannel, getTelegramBusinessConnection, gmailAuthUrl, publicChannel, saveChannel,
+  finishGmailOAuth, getChannel, getTelegramBusinessConnection, gmailAuthUrl, publicChannel, saveChannel,
   verifyTelegramSecret } from '../lib/channels.mjs';
 import { deleteConversation, drainPendingTelegram, getConversation, getKnowledge, getMessages, humanReply, ingestInbound,
   listConversations, listEvents, markConversationRead, noteOwnerReply, setConversationStatus, setKnowledge } from '../lib/engine.mjs';
@@ -41,13 +40,11 @@ function pathOf(req) {
   const rewritten = url.searchParams.get('route') || req.query?.route;
   return rewritten ? `/api/${rewritten}` : url.pathname.replace(/\.mjs$/, '');
 }
-function safeUrl(path) { return new URL(path, process.env.APP_URL).toString(); }
-function verifyMeta(raw, signature) {
-  const secret = process.env.WHATSAPP_APP_SECRET;
-  if (!secret || !/^sha256=[a-f0-9]{64}$/.test(String(signature || ''))) return false;
-  const expected = createHmac('sha256', secret).update(raw).digest('hex');
-  return safeEqual(`sha256=${expected}`, signature);
+function safeUrl(path) {
+  if (!process.env.APP_URL) throw new Error('APP_URL is not configured');
+  return new URL(path, process.env.APP_URL).toString();
 }
+function publicUrl(path) { try { return safeUrl(path); } catch { return null; } }
 function fromAddress(raw) { return String(raw).match(/<([^<>\s]+@[^<>\s]+)>/)?.[1] || String(raw).match(/([^\s<>]+@[^\s<>]+)/)?.[1] || raw; }
 
 async function syncGmail() {
@@ -139,31 +136,6 @@ export default async function handler(req, res) {
       }
       return json(res, 200, { ok: true });
     }
-    if (path === '/api/webhooks/whatsapp' && method === 'GET') {
-      const url = new URL(req.url, process.env.APP_URL);
-      if (process.env.WHATSAPP_VERIFY_TOKEN && url.searchParams.get('hub.mode') === 'subscribe' && safeEqual(url.searchParams.get('hub.verify_token'), process.env.WHATSAPP_VERIFY_TOKEN)) {
-        res.statusCode = 200; return res.end(url.searchParams.get('hub.challenge') || '');
-      }
-      return json(res, 403, { error: 'Forbidden' });
-    }
-    if (path === '/api/webhooks/whatsapp' && method === 'POST') {
-      const raw = await rawBody(req);
-      if (!verifyMeta(raw, req.headers['x-hub-signature-256'])) return json(res, 403, { error: 'Forbidden' });
-      const payload = JSON.parse(raw);
-      for (const entry of payload.entry || []) for (const change of entry.changes || []) {
-        const value = change.value || {};
-        const channel = await findWhatsApp(value.metadata?.phone_number_id);
-        if (!channel) continue;
-        for (const message of value.messages || []) {
-          const contact = value.contacts?.find(x => x.wa_id === message.from);
-          await ingestInbound({ channelId: channel.id, externalId: message.from,
-            externalMessageId: message.id, text: message.text?.body || '',
-            displayName: contact?.profile?.name || message.from,
-            at: new Date(Number(message.timestamp || Date.now() / 1000) * 1000).toISOString() });
-        }
-      }
-      return json(res, 200, { ok: true });
-    }
     if (path === '/api/cron/gmail' && method === 'GET') {
       if (!process.env.CRON_SECRET || !safeEqual(req.headers.authorization, `Bearer ${process.env.CRON_SECRET}`)) return json(res, 401, { error: 'Unauthorized' });
       return json(res, 200, await syncGmail());
@@ -197,6 +169,9 @@ export default async function handler(req, res) {
       channels: await channels(), conversations: await listConversations(), events: await listEvents(),
       knowledge: await getKnowledge(), aiConfigured: Boolean(process.env.GROQ_API_KEY),
       gmailOAuthConfigured: Boolean(process.env.GOOGLE_CLIENT_ID && process.env.GOOGLE_CLIENT_SECRET),
+      gmailRedirectUri: publicUrl('/api/oauth/google/callback'),
+      whatsappWebhookConfigured: Boolean(process.env.WHATSAPP_APP_SECRET && process.env.WHATSAPP_VERIFY_TOKEN),
+      whatsappWebhookUrl: publicUrl('/api/webhooks/whatsapp'),
       cloud: Boolean(process.env.VERCEL), storageConfigured: Boolean(process.env.UPSTASH_REDIS_REST_URL || process.env.KV_REST_API_URL),
       notificationOwner: await notificationStatus(),
       availability: await getAvailability(),
